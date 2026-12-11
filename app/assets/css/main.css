@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --border: #D9DEE6;
+  --ink: #22262B;
+  --ink-muted: #525B66;
+  --ink-blue: #2F4BA8;
+  --hl-yellow: #FFE04D;
+  --hl-pink: #FF8FB3;
+  --hl-green: #8EE0B0;
+  --hl-blue: #C7D7FF;
+}
+
+@theme {
+  --color-paper-bg: #F6F7F9;
+  --color-ink: #22262B;
+  --color-ink-muted: #525B66;
+  --color-ink-blue: #2F4BA8;
+  --color-hl-yellow: #FFE04D;
+  --color-hl-pink: #FF8FB3;
+  --color-hl-green: #8EE0B0;
+  --color-hl-blue: #C7D7FF;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, Cambria, serif;
+  --font-hand: "Caveat", cursive;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  /* Clear keyboard focus ring everywhere (WCAG AA) */
+  :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2.5px solid var(--ink-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature paper surface — the ONLY element with drop shadow */
+.document-paper {
+  background-color: #FFFDF9;
+  border: 1px solid #DCD7CC;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px rgba(34, 38, 43, 0.06),
+    0 10px 28px -8px rgba(34, 38, 43, 0.14);
+}
+
+.document-prose {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.65;
+  max-width: 70ch;
+  color: var(--ink);
+}
+
+.margin-hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Highlighter marks — left-to-right sweep once (~600ms) */
+.hl-mark {
+  display: inline;
+  color: var(--ink);
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  padding: 0.06em 0.16em;
+  margin: 0;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button.hl-mark {
+  cursor: pointer;
+}
+
+.hl-mark.hl-swept {
+  background-size: 100% 100%;
+}
+
+.hl-yellow {
+  background-image: linear-gradient(transparent 8%, var(--hl-yellow) 8%, var(--hl-yellow) 94%, transparent 94%);
+}
+
+.hl-pink {
+  background-image: linear-gradient(transparent 8%, var(--hl-pink) 8%, var(--hl-pink) 94%, transparent 94%);
+}
+
+.hl-green {
+  background-image: linear-gradient(transparent 8%, var(--hl-green) 8%, var(--hl-green) 94%, transparent 94%);
+}
+
+.hl-blue {
+  background-image: linear-gradient(transparent 8%, var(--hl-blue) 8%, var(--hl-blue) 94%, transparent 94%);
+}
+
+.hl-mark.hl-active {
+  outline: 2px solid var(--ink-blue);
+  outline-offset: 1px;
+}
+
+@keyframes hl-blink-pulse {
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow: 0 0 0 0 rgba(47, 75, 168, 0);
+  }
+  25%, 65% {
+    filter: brightness(0.92);
+    box-shadow: 0 0 0 4px rgba(47, 75, 168, 0.35);
+  }
+}
+
+.hl-mark.hl-blinking {
+  animation: hl-blink-pulse 950ms ease-in-out 2;
+}
+
+/* Simple mode — larger text, generous breathing room for low-literacy readers */
+.simple-mode-active {
+  font-size: 18.5px;
+  line-height: 1.75;
+}
+
+/* Loading paper skeleton shimmer (subtle, calm) */
+@keyframes paper-line-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+.skeleton-line {
+  animation: paper-line-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-mark {
+    transition: none !important;
+    background-size: 100% 100% !important;
+  }
+  .hl-mark.hl-blinking {
+    animation: none !important;
+  }
+  .skeleton-line {
+    animation: none !important;
+    opacity: 0.7;
+  }
+}
