@@ -491,7 +491,17 @@ export function formatActionableErrorLocalized(rawMessage: string, lang: Languag
   const lower = (rawMessage || '').toLowerCase()
   const isId = lang === 'id'
 
-  if (lower.includes('api key') || lower.includes('503')) {
+  if (
+    lower.includes('high demand') ||
+    lower.includes('unavailable') ||
+    lower.includes('overloaded') ||
+    lower.includes('temporarily')
+  ) {
+    return isId
+      ? 'Server AI sedang padat sementara. Tunggu 10–15 detik lalu klik tombol ulang.'
+      : 'The AI service is temporarily busy due to high demand. Wait 10–15 seconds and try again.'
+  }
+  if (lower.includes('api key') || lower.includes('gemini_api_key')) {
     return isId
       ? 'Kunci API Gemini belum terpasang. Masukkan kunci dari Google AI Studio di tombol Pengaturan kanan atas, lalu coba lagi.'
       : 'Gemini API key is not set. Add a free key from Google AI Studio in Settings at the top right, then try again.'

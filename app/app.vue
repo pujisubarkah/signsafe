@@ -54,9 +54,17 @@ const copy = computed(() => getUiCopy(selectedLanguage.value))
 const currentCacheKey = computed(
   () => `${selectedLanguage.value}:${simpleMode.value ? 'simple' : 'std'}`
 )
-const currentAnalysis = computed<ContractAnalysis | null>(
-  () => analysisCache.value[currentCacheKey.value] || null
-)
+const lastRenderedKey = ref<string | null>(null)
+const currentAnalysis = computed<ContractAnalysis | null>(() => {
+  if (analysisCache.value[currentCacheKey.value]) {
+    return analysisCache.value[currentCacheKey.value]!
+  }
+  // Keep showing the previously loaded analysis while translating or if a translation request fails
+  if (lastRenderedKey.value && analysisCache.value[lastRenderedKey.value]) {
+    return analysisCache.value[lastRenderedKey.value]!
+  }
+  return null
+})
 
 onMounted(async () => {
   try {
@@ -75,6 +83,10 @@ onMounted(async () => {
       simpleMode.value = Boolean(parsed.simpleMode)
       uploadedFiles.value = parsed.uploadedFiles || []
       analysisCache.value = parsed.analysisCache || {}
+      const restoredKey = `${selectedLanguage.value}:${simpleMode.value ? 'simple' : 'std'}`
+      lastRenderedKey.value = analysisCache.value[restoredKey]
+        ? restoredKey
+        : Object.keys(analysisCache.value)[0] || null
       checkedSteps.value = parsed.checkedSteps || {}
       chatMessages.value = parsed.chatMessages || []
     }
@@ -112,34 +124,67 @@ watch(
   { deep: true }
 )
 
-async function runAnalysis(force = false) {
+async function runAnalysis(force = false, targetLang?: LanguageCode) {
   if (!uploadedFiles.value.length) return
-  const key = currentCacheKey.value
-  if (!force && analysisCache.value[key]) return
+  const langToUse = targetLang || selectedLanguage.value
+  const key = `${langToUse}:${simpleMode.value ? 'simple' : 'std'}`
+  if (!force && analysisCache.value[key]) {
+    selectedLanguage.value = langToUse
+    lastRenderedKey.value = key
+    return
+  }
 
   errorMessage.value = ''
   statusNotice.value = ''
   isAnalyzing.value = true
 
+  const headers: Record<string, string> = {}
+  if (customApiKey.value.trim()) {
+    headers['x-gemini-api-key'] = customApiKey.value.trim()
+  }
+
+  const maxAttempts = 2
   try {
-    const headers: Record<string, string> = {}
-    if (customApiKey.value.trim()) {
-      headers['x-gemini-api-key'] = customApiKey.value.trim()
+    let result: ContractAnalysis | null = null
+    let lastErr: any = null
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        result = await $fetch<ContractAnalysis>('/api/analyze', {
+          method: 'POST',
+          headers,
+          body: {
+            files: uploadedFiles.value,
+            language: langToUse,
+            simpleMode: simpleMode.value
+          }
+        })
+        break
+      } catch (err: any) {
+        lastErr = err
+        const rawMsg = String(err?.data?.statusMessage || err?.statusMessage || err?.message || '').toLowerCase()
+        const isTransient =
+          rawMsg.includes('high demand') ||
+          rawMsg.includes('unavailable') ||
+          rawMsg.includes('503') ||
+          rawMsg.includes('429')
+        if (attempt < maxAttempts && isTransient) {
+          await new Promise((r) => setTimeout(r, 2000))
+          continue
+        }
+        throw err
+      }
     }
 
-    const result = await $fetch<ContractAnalysis>('/api/analyze', {
-      method: 'POST',
-      headers,
-      body: {
-        files: uploadedFiles.value,
-        language: selectedLanguage.value,
-        simpleMode: simpleMode.value
+    if (result) {
+      analysisCache.value = {
+        ...analysisCache.value,
+        [key]: result
       }
-    })
-
-    analysisCache.value = {
-      ...analysisCache.value,
-      [key]: result
+      selectedLanguage.value = langToUse
+      lastRenderedKey.value = key
+    } else if (lastErr) {
+      throw lastErr
     }
   } catch (err: any) {
     const raw =
@@ -184,6 +229,7 @@ async function startExplainPendingFiles() {
   if (!pendingFiles.value.length) return
   uploadedFiles.value = [...pendingFiles.value]
   analysisCache.value = {}
+  lastRenderedKey.value = null
   checkedSteps.value = {}
   chatMessages.value = []
   await runAnalysis(true)
@@ -202,6 +248,7 @@ async function loadSamplePdf() {
     pendingFiles.value = [sample]
     uploadedFiles.value = [sample]
     analysisCache.value = {}
+    lastRenderedKey.value = null
     checkedSteps.value = {}
     chatMessages.value = []
     await runAnalysis(true)
@@ -227,6 +274,7 @@ async function loadSamplePhoto() {
     pendingFiles.value = [sample]
     uploadedFiles.value = [sample]
     analysisCache.value = {}
+    lastRenderedKey.value = null
     checkedSteps.value = {}
     chatMessages.value = []
     await runAnalysis(true)
@@ -246,9 +294,10 @@ async function jumpToSampleCompare() {
 }
 
 async function handleLanguageChange(lang: LanguageCode) {
-  selectedLanguage.value = lang
   if (uploadedFiles.value.length && activeTab.value === 'analyze') {
-    await runAnalysis(false)
+    await runAnalysis(false, lang)
+  } else {
+    selectedLanguage.value = lang
   }
 }
 
@@ -263,6 +312,7 @@ function resetToUpload() {
   uploadedFiles.value = []
   pendingFiles.value = []
   analysisCache.value = {}
+  lastRenderedKey.value = null
   checkedSteps.value = {}
   chatMessages.value = []
   errorMessage.value = ''
