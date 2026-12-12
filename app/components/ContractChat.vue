@@ -134,30 +134,29 @@ async function sendQuestion(preset?: string) {
 <template>
   <section
     aria-label="Document Q&A"
-    class="rounded-[10px] border border-[#D9DEE6] bg-white"
+    class="rounded-[10px] border border-[#C5D9EC] bg-[#FAFCFF]"
     :class="isSheet ? 'rounded-none border-0' : ''"
   >
-    <div v-if="!isSheet" class="border-b border-[#E7EBF0] px-5 py-4">
+    <div v-if="!isSheet" class="folio-rule px-5 py-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-[19px] font-bold text-[#22262B]">{{ copy.chatTitle }}</h2>
-        <span class="margin-hand text-[19px] text-[#2F4BA8]">{{ copy.chatMarginNote }}</span>
+        <h2 class="font-editorial text-[20px] font-bold text-[#162230]">{{ copy.chatTitle }}</h2>
+        <span class="margin-hand text-[19px] text-[#1565A8]">{{ copy.chatMarginNote }}</span>
       </div>
-      <p class="mt-1 text-[15px] text-[#525B66]">
+      <p class="mt-1 text-[15px] text-[#4A6078]">
         {{ copy.chatSubtitle }}
       </p>
     </div>
 
     <div :class="isSheet ? 'p-4' : 'p-5'">
-      <!-- Quick Questions -->
       <div class="mb-4">
-        <p class="mb-2 text-[14px] font-semibold text-[#525B66]">{{ copy.quickQuestionsLabel }}</p>
+        <p class="mb-2 text-[14px] font-semibold text-[#4A6078]">{{ copy.quickQuestionsLabel }}</p>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="q in starterQuestions[language]"
             :key="q"
             type="button"
             :disabled="isAsking"
-            class="min-h-[44px] rounded-full border border-[#D9DEE6] bg-[#F6F7F9] px-3.5 py-2 text-left text-[14px] font-medium text-[#22262B] transition-colors hover:border-[#2F4BA8] disabled:opacity-50"
+            class="min-h-[44px] rounded-full border border-[#C5D9EC] bg-[#FFFFFF] px-3.5 py-2 text-left text-[14px] font-medium text-[#162230] transition-colors hover:border-[#1565A8] disabled:opacity-50"
             @click="sendQuestion(q)"
           >
             {{ q }}
@@ -165,14 +164,13 @@ async function sendQuestion(preset?: string) {
         </div>
       </div>
 
-      <!-- Margin Note Thread -->
       <div
         ref="scrollContainer"
-        class="mb-4 space-y-4 overflow-y-auto rounded-[8px] border border-[#E7EBF0] bg-[#F6F7F9] p-4"
+        class="mb-4 space-y-4 overflow-y-auto rounded-[8px] border border-[#C9DDF0] bg-[#EEF5FB] p-4"
         :class="isSheet ? 'max-h-[45vh]' : 'max-h-[420px]'"
       >
-        <div v-if="messages.length === 0" class="py-4 text-[16px] text-[#525B66]">
-          <p class="font-semibold text-[#22262B]">{{ copy.chatEmptyTitle }}</p>
+        <div v-if="messages.length === 0" class="py-4 text-[16px] text-[#4A6078]">
+          <p class="font-semibold text-[#162230]">{{ copy.chatEmptyTitle }}</p>
           <p class="mt-1">{{ copy.chatEmptyBody }}</p>
         </div>
 
@@ -184,39 +182,39 @@ async function sendQuestion(preset?: string) {
         >
           <div v-if="msg.role === 'user'" class="flex justify-end">
             <div
-              class="max-w-[88%] rounded-[14px] rounded-br-[4px] bg-[#2F4BA8] px-4 py-2.5 text-[16px] text-white"
+              class="max-w-[88%] rounded-[14px] rounded-br-[4px] bg-[#1565A8] px-4 py-2.5 text-[16px] text-[#FFFFFF]"
             >
               <p class="leading-relaxed">{{ msg.text }}</p>
-              <p class="mt-1 text-right text-[12px] text-white/75">{{ msg.timestamp }}</p>
+              <p class="font-ledger mt-1 text-right text-[11px] text-white/75">{{ msg.timestamp }}</p>
             </div>
           </div>
 
           <article
             v-else
-            class="rounded-[10px] border bg-white p-4 text-[16px]"
+            class="rounded-[10px] border bg-[#FFFFFF] p-4 text-[16px]"
             :class="
               msg.foundInDocument === false
-                ? 'border-[#D49B2A] bg-[#FFFBEB]'
-                : 'border-[#D9DEE6]'
+                ? 'border-[#C99B00] bg-[#FFFBEB]'
+                : 'border-[#C5D9EC]'
             "
           >
             <template v-if="msg.foundInDocument === false">
               <div class="flex items-start gap-2.5">
-                <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-[#9A6700]" aria-hidden="true" />
+                <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-[#1B6FA8]" aria-hidden="true" />
                 <div>
-                  <h3 class="text-[16px] font-bold text-[#22262B]">
+                  <h3 class="text-[16px] font-bold text-[#162230]">
                     {{ copy.chatNotFoundTitle }}
                   </h3>
-                  <p class="mt-1.5 text-[16px] leading-relaxed text-[#22262B]">
+                  <p class="mt-1.5 text-[16px] leading-relaxed text-[#162230]">
                     {{ msg.text }}
                   </p>
                 </div>
               </div>
 
               <div
-                class="mt-3 flex items-start gap-2 rounded-[8px] border border-[#E5D39E] bg-white px-3.5 py-2.5 text-[14px] text-[#22262B]"
+                class="mt-3 flex items-start gap-2 rounded-[8px] border border-[#E3CFA0] bg-[#FAFCFF] px-3.5 py-2.5 text-[14px] text-[#162230]"
               >
-                <UserCheck class="mt-0.5 h-4 w-4 shrink-0 text-[#2F4BA8]" aria-hidden="true" />
+                <UserCheck class="mt-0.5 h-4 w-4 shrink-0 text-[#1565A8]" aria-hidden="true" />
                 <p>
                   <strong>{{ copy.chatWhoToAskLead }}</strong> {{ copy.chatWhoToAskBody }}
                 </p>
@@ -225,14 +223,14 @@ async function sendQuestion(preset?: string) {
 
             <template v-else>
               <div class="mb-2 flex items-center justify-between gap-2 text-[13px]">
-                <span class="inline-flex items-center gap-1.5 font-semibold text-[#1D6F42]">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-[#1E6B43]">
                   <CheckCircle2 class="h-4 w-4" aria-hidden="true" />
                   {{ copy.chatVerifiedLabel }}
                 </span>
-                <span class="text-[#525B66]">{{ msg.timestamp }}</span>
+                <span class="font-ledger text-[#4A6078]">{{ msg.timestamp }}</span>
               </div>
 
-              <p class="text-[16px] leading-relaxed text-[#22262B]">{{ msg.text }}</p>
+              <p class="text-[16px] leading-relaxed text-[#162230]">{{ msg.text }}</p>
 
               <div v-if="msg.quotes && msg.quotes.length > 0" class="mt-2">
                 <QuotePill
@@ -250,8 +248,8 @@ async function sendQuestion(preset?: string) {
           </article>
         </div>
 
-        <div v-if="isAsking" class="flex items-center gap-2 text-[15px] text-[#525B66]">
-          <Loader2 class="h-4 w-4 animate-spin text-[#2F4BA8]" aria-hidden="true" />
+        <div v-if="isAsking" class="flex items-center gap-2 text-[15px] text-[#4A6078]">
+          <Loader2 class="h-4 w-4 animate-spin text-[#1565A8]" aria-hidden="true" />
           {{ copy.chatChecking }}
         </div>
       </div>
@@ -259,7 +257,7 @@ async function sendQuestion(preset?: string) {
       <p
         v-if="errorMessage"
         role="alert"
-        class="mb-3 rounded-[8px] border border-[#E05A86] bg-[#FF8FB3]/20 px-3.5 py-2.5 text-[15px] text-[#22262B]"
+        class="mb-3 rounded-[8px] border border-[#D4627E] bg-[#FFA3BA]/25 px-3.5 py-2.5 text-[15px] text-[#162230]"
       >
         {{ errorMessage }}
       </p>
@@ -272,12 +270,12 @@ async function sendQuestion(preset?: string) {
           type="text"
           :disabled="isAsking"
           :placeholder="copy.chatPlaceholder"
-          class="min-h-[44px] flex-1 rounded-full border border-[#C7CDD8] bg-white px-4 text-[16px] text-[#22262B] placeholder:text-[#6B7480]"
+          class="min-h-[44px] flex-1 rounded-full border border-[#8EB8DF] bg-[#FFFFFF] px-4 text-[16px] text-[#162230] placeholder:text-[#5F7894]"
         />
         <button
           type="submit"
           :disabled="isAsking || !questionInput.trim()"
-          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full bg-[#2F4BA8] px-5 text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full bg-[#1565A8] px-5 text-[15px] font-semibold text-[#FFFFFF] disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Send class="h-4 w-4" aria-hidden="true" />
           <span class="hidden sm:inline">{{ copy.chatSendBtn }}</span>

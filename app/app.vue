@@ -59,7 +59,6 @@ const currentAnalysis = computed<ContractAnalysis | null>(() => {
   if (analysisCache.value[currentCacheKey.value]) {
     return analysisCache.value[currentCacheKey.value]!
   }
-  // Keep showing the previously loaded analysis while translating or if a translation request fails
   if (lastRenderedKey.value && analysisCache.value[lastRenderedKey.value]) {
     return analysisCache.value[lastRenderedKey.value]!
   }
@@ -330,35 +329,83 @@ function deleteAllMyData() {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#F6F7F9] text-[#22262B]">
+  <div class="flex min-h-screen flex-col bg-[#EEF5FB] text-[#162230]">
+    <!-- Subtle Woven Kawung x Jali Heritage Top Border -->
+    <div class="heritage-border-strip w-full" aria-hidden="true" />
+
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 border-b border-[#D9DEE6] bg-white">
+    <header class="sticky top-0 z-30 border-b border-[#C5D9EC] bg-[#FAFCFF]/95 backdrop-blur-xs">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <!-- Brand -->
+        <!-- Brand Seal (Vāc Lotus & Voice-Quill Emblem) -->
         <button
           type="button"
           class="flex min-h-[44px] items-center gap-2.5 text-left"
           @click="activeTab = 'analyze'"
         >
           <span
-            class="inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#22262B] font-serif text-[19px] font-bold text-[#FFE04D]"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#8ECAF7]/75 bg-[#1565A8] text-[#FFF2BD]"
             aria-hidden="true"
           >
-            S
+            <svg viewBox="0 0 32 32" class="h-6 w-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Minimal Lotus-Kawung Petal Crown -->
+              <path
+                d="M16 5C13.8 8.4 13.8 12.2 16 15.2C18.2 12.2 18.2 8.4 16 5Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M9.2 9.4C10.5 13 13 15.2 16 15.6C14.8 12.2 12.4 10 9.2 9.4Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M22.8 9.4C21.5 13 19 15.2 16 15.6C17.2 12.2 19.6 10 22.8 9.4Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+              <!-- Gentle Vāc Sound Waves & Manuscript Base -->
+              <path
+                d="M7.5 19.8C10.4 18.2 13.2 18.2 16 19.8C18.8 18.2 21.6 18.2 24.5 19.8"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+              <path
+                d="M10.5 24C12.5 23 14.3 23 16 24C17.7 23 19.5 23 21.5 24"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-opacity="0.85"
+              />
+              <circle cx="16" cy="27" r="1.2" fill="currentColor" />
+            </svg>
           </span>
           <span>
-            <span class="block text-[17px] font-bold leading-tight text-[#22262B]">SignSafe</span>
-            <span class="block text-[13px] text-[#525B66]">{{ copy.brandSubtitle }}</span>
+            <span class="flex items-baseline gap-1.5 font-editorial text-[19px] font-bold leading-tight text-[#162230]">
+              <span>SignSafe</span>
+              <span class="text-[13px] font-semibold text-[#1B6FA8]" lang="sa">वाच्</span>
+            </span>
+            <span class="block text-[13px] font-medium text-[#4A6078]">
+              {{ copy.brandSubtitle }}
+            </span>
           </span>
         </button>
 
-        <!-- Primary Mode Switch -->
-        <nav aria-label="Main navigation" class="flex items-center rounded-full border border-[#D9DEE6] bg-[#F6F7F9] p-1">
+        <!-- Mode Switcher -->
+        <nav
+          aria-label="Main navigation"
+          class="flex items-center rounded-full border border-[#C5D9EC] bg-[#DCEBF8] p-1"
+        >
           <button
             type="button"
             class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition-colors"
             :class="
-              activeTab === 'analyze' ? 'bg-[#22262B] text-white' : 'text-[#525B66]'
+              activeTab === 'analyze'
+                ? 'bg-[#162230] text-[#FFFFFF]'
+                : 'text-[#4A6078]'
             "
             @click="activeTab = 'analyze'"
           >
@@ -369,7 +416,9 @@ function deleteAllMyData() {
             type="button"
             class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold transition-colors"
             :class="
-              activeTab === 'compare' ? 'bg-[#22262B] text-white' : 'text-[#525B66]'
+              activeTab === 'compare'
+                ? 'bg-[#162230] text-[#FFFFFF]'
+                : 'text-[#4A6078]'
             "
             @click="activeTab = 'compare'"
           >
@@ -382,11 +431,11 @@ function deleteAllMyData() {
         <button
           type="button"
           :aria-label="copy.settingsAria"
-          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border text-[#22262B]"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border text-[#162230]"
           :class="
             !hasServerApiKey && !customApiKey
-              ? 'border-[#D49B2A] bg-[#FFE04D]/40'
-              : 'border-[#D9DEE6] bg-white'
+              ? 'border-[#C99B00] bg-[#FFE066]/45'
+              : 'border-[#C5D9EC] bg-[#FFFFFF]'
           "
           @click="showSettings = !showSettings"
         >
@@ -395,9 +444,9 @@ function deleteAllMyData() {
       </div>
 
       <!-- Permanent Visible Disclaimer Banner -->
-      <div class="border-t border-[#E7EBF0] bg-[#F6F7F9] px-4 py-2 text-[14px] text-[#22262B]">
+      <div class="border-t border-[#D4E4F3] bg-[#DCEBF8]/75 px-4 py-2 text-[14px] text-[#162230]">
         <div class="mx-auto flex max-w-7xl items-start gap-2 sm:items-center sm:justify-center">
-          <Scale class="mt-0.5 h-4 w-4 shrink-0 text-[#2F4BA8] sm:mt-0" aria-hidden="true" />
+          <Scale class="mt-0.5 h-4 w-4 shrink-0 text-[#1B6FA8] sm:mt-0" aria-hidden="true" />
           <p class="leading-snug">
             <strong>{{ copy.disclaimerLead }}</strong> {{ copy.disclaimerBody }}
           </p>
@@ -408,11 +457,11 @@ function deleteAllMyData() {
     <!-- Optional API Key Drawer -->
     <div
       v-if="showSettings || (!hasServerApiKey && !customApiKey)"
-      class="border-b border-[#D4B106] bg-[#FFFBEB] px-4 py-3"
+      class="border-b border-[#C99B00] bg-[#FFFBEB] px-4 py-3"
     >
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-        <div class="flex items-start gap-2 text-[14px] text-[#22262B]">
-          <KeyRound class="mt-0.5 h-4 w-4 shrink-0 text-[#7A5900]" aria-hidden="true" />
+        <div class="flex items-start gap-2 text-[14px] text-[#162230]">
+          <KeyRound class="mt-0.5 h-4 w-4 shrink-0 text-[#1B6FA8]" aria-hidden="true" />
           <p>
             <strong>{{ hasServerApiKey ? copy.apiKeyOptional : copy.apiKeyMissing }}</strong>
             {{ copy.apiKeyHintBefore }}
@@ -420,7 +469,7 @@ function deleteAllMyData() {
               href="https://aistudio.google.com/apikey"
               target="_blank"
               rel="noopener noreferrer"
-              class="font-semibold text-[#2F4BA8] underline"
+              class="font-semibold text-[#1565A8] underline"
             >
               Google AI Studio
             </a>
@@ -435,13 +484,13 @@ function deleteAllMyData() {
             v-model="customApiKey"
             type="password"
             placeholder="AIza..."
-            class="min-h-[44px] w-56 rounded-full border border-[#C7CDD8] bg-white px-4 text-[14px] text-[#22262B]"
+            class="min-h-[44px] w-56 rounded-full border border-[#8EB8DF] bg-[#FFFFFF] px-4 text-[14px] text-[#162230]"
           />
           <button
             v-if="showSettings"
             type="button"
             aria-label="Close settings"
-            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#D9DEE6] bg-white text-[#22262B]"
+            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#C5D9EC] bg-[#FFFFFF] text-[#162230]"
             @click="showSettings = false"
           >
             <X class="h-4 w-4" aria-hidden="true" />
@@ -450,16 +499,16 @@ function deleteAllMyData() {
       </div>
     </div>
 
-    <!-- Main Workspace -->
+    <!-- Main Desk Workspace -->
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-6 sm:py-9">
       <!-- Status Notice -->
       <div
         v-if="statusNotice"
         role="status"
-        class="mb-6 flex items-center justify-between gap-3 rounded-[10px] border border-[#3EA86B] bg-[#8EE0B0]/35 px-4 py-3 text-[15px] font-medium text-[#22262B]"
+        class="mb-6 flex items-center justify-between gap-3 rounded-[10px] border border-[#1E6B43] bg-[#9BE3B8]/40 px-4 py-3 text-[15px] font-medium text-[#162230]"
       >
         <span class="flex items-center gap-2">
-          <CheckCircle2 class="h-5 w-5 shrink-0 text-[#1D6F42]" aria-hidden="true" />
+          <CheckCircle2 class="h-5 w-5 shrink-0 text-[#1E6B43]" aria-hidden="true" />
           {{ statusNotice }}
         </span>
         <button
@@ -497,19 +546,19 @@ function deleteAllMyData() {
           <!-- Upload & Action Panel -->
           <section
             aria-labelledby="upload-heading"
-            class="rounded-[10px] border border-[#D9DEE6] bg-white p-5 sm:p-7"
+            class="rounded-[10px] border border-[#C5D9EC] bg-[#FAFCFF] p-5 sm:p-7"
           >
-            <h2 id="upload-heading" class="text-[21px] font-bold text-[#22262B]">
+            <h2 id="upload-heading" class="font-editorial text-[23px] font-bold text-[#162230]">
               {{ copy.uploadTitle }}
             </h2>
-            <p class="mt-1 text-[16px] text-[#525B66]">
+            <p class="mt-1 text-[16px] text-[#4A6078]">
               {{ copy.uploadSubtitle }}
             </p>
 
             <!-- Language Choice + Simple Mode -->
             <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[14px] font-semibold text-[#525B66]">{{ copy.languageLabel }}</span>
+                <span class="text-[14px] font-semibold text-[#4A6078]">{{ copy.languageLabel }}</span>
                 <button
                   v-for="lang in SUPPORTED_LANGUAGES"
                   :key="lang.code"
@@ -517,8 +566,8 @@ function deleteAllMyData() {
                   class="min-h-[44px] rounded-full border px-4 text-[15px] font-semibold transition-colors"
                   :class="
                     selectedLanguage === lang.code
-                      ? 'border-[#2F4BA8] bg-[#2F4BA8] text-white'
-                      : 'border-[#D9DEE6] bg-[#F6F7F9] text-[#22262B]'
+                      ? 'border-[#1565A8] bg-[#1565A8] text-[#FFFFFF]'
+                      : 'border-[#C5D9EC] bg-[#FFFFFF] text-[#162230]'
                   "
                   @click="selectedLanguage = lang.code"
                 >
@@ -527,39 +576,39 @@ function deleteAllMyData() {
               </div>
 
               <label
-                class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#D9DEE6] bg-[#F6F7F9] px-4 text-[15px] font-semibold text-[#22262B]"
+                class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#C5D9EC] bg-[#FFFFFF] px-4 text-[15px] font-semibold text-[#162230]"
               >
                 <input
                   v-model="simpleMode"
                   type="checkbox"
-                  class="h-4 w-4 accent-[#2F4BA8]"
+                  class="h-4 w-4 accent-[#1565A8]"
                 />
                 {{ copy.simpleModeLabel }}
               </label>
             </div>
 
-            <!-- Drag-and-Drop / Camera Upload Area -->
+            <!-- Drag-and-Drop / Camera Area -->
             <div
               class="mt-5 rounded-[10px] border-2 border-dashed p-6 text-center transition-colors sm:p-8"
               :class="
                 isDragging
-                  ? 'border-[#2F4BA8] bg-[#C7D7FF]/25'
-                  : 'border-[#BFC6D1] bg-[#F6F7F9]'
+                  ? 'border-[#1565A8] bg-[#B8DDFB]/30'
+                  : 'border-[#8EB8DF] bg-[#EEF5FB]'
               "
               @dragover.prevent="isDragging = true"
               @dragleave.prevent="isDragging = false"
               @drop.prevent="onDrop"
             >
-              <p class="text-[17px] font-semibold text-[#22262B]">
+              <p class="text-[17px] font-semibold text-[#162230]">
                 {{ copy.dropzoneTitle }}
               </p>
-              <p class="mt-1 text-[14px] text-[#525B66]">
+              <p class="mt-1 text-[14px] text-[#4A6078]">
                 {{ copy.dropzoneSubtitle }}
               </p>
 
               <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <label
-                  class="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-[#22262B] bg-white px-5 text-[16px] font-semibold text-[#22262B]"
+                  class="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-[#162230] bg-[#FFFFFF] px-5 text-[16px] font-semibold text-[#162230]"
                 >
                   <Upload class="h-4 w-4" aria-hidden="true" />
                   {{ copy.chooseFilesBtn }}
@@ -573,9 +622,9 @@ function deleteAllMyData() {
                 </label>
 
                 <label
-                  class="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-[#D9DEE6] bg-white px-5 text-[16px] font-semibold text-[#22262B]"
+                  class="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-[#C5D9EC] bg-[#FFFFFF] px-5 text-[16px] font-semibold text-[#162230]"
                 >
-                  <Camera class="h-4 w-4 text-[#2F4BA8]" aria-hidden="true" />
+                  <Camera class="h-4 w-4 text-[#1B6FA8]" aria-hidden="true" />
                   {{ copy.takePhotoBtn }}
                   <input
                     type="file"
@@ -590,31 +639,31 @@ function deleteAllMyData() {
               <!-- Selected Files Queue -->
               <div
                 v-if="pendingFiles.length"
-                class="mx-auto mt-5 max-w-xl rounded-[10px] border border-[#D9DEE6] bg-white p-4 text-left"
+                class="mx-auto mt-5 max-w-xl rounded-[10px] border border-[#C5D9EC] bg-[#FFFFFF] p-4 text-left"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <p class="text-[15px] font-bold text-[#22262B]">
+                  <p class="text-[15px] font-bold text-[#162230]">
                     {{ copy.readyToRead(pendingFiles.length) }}
                   </p>
                   <button
                     type="button"
-                    class="min-h-[36px] text-[14px] font-semibold text-[#525B66] underline"
+                    class="min-h-[36px] text-[14px] font-semibold text-[#4A6078] underline"
                     @click="pendingFiles = []"
                   >
                     {{ copy.changeFilesBtn }}
                   </button>
                 </div>
 
-                <ul class="mt-2 space-y-1.5 text-[15px] text-[#22262B]">
+                <ul class="mt-2 space-y-1.5 text-[15px] text-[#162230]">
                   <li v-for="f in pendingFiles" :key="f.name" class="flex items-center gap-2">
-                    <FileText class="h-4 w-4 shrink-0 text-[#2F4BA8]" aria-hidden="true" />
+                    <FileText class="h-4 w-4 shrink-0 text-[#1565A8]" aria-hidden="true" />
                     <span class="truncate">{{ f.name }}</span>
                   </li>
                 </ul>
 
                 <button
                   type="button"
-                  class="mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#2F4BA8] px-6 text-[16px] font-semibold text-white"
+                  class="mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#1565A8] px-6 text-[16px] font-semibold text-[#FFFFFF]"
                   @click="startExplainPendingFiles"
                 >
                   {{ copy.explainDocBtn }}
@@ -626,16 +675,16 @@ function deleteAllMyData() {
             <div
               v-if="errorMessage"
               role="alert"
-              class="mt-4 flex items-start gap-2.5 rounded-[10px] border border-[#E05A86] bg-[#FF8FB3]/20 px-4 py-3.5 text-[16px] text-[#22262B]"
+              class="mt-4 flex items-start gap-2.5 rounded-[10px] border border-[#D4627E] bg-[#FFA3BA]/25 px-4 py-3.5 text-[16px] text-[#162230]"
             >
-              <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-[#A61E4D]" aria-hidden="true" />
+              <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-[#9E1F2A]" aria-hidden="true" />
               <p>{{ errorMessage }}</p>
             </div>
 
             <!-- Sample Documents Bar -->
-            <div class="mt-6 border-t border-[#E7EBF0] pt-5">
-              <p class="text-[16px] font-bold text-[#22262B]">{{ copy.noFileTitle }}</p>
-              <p class="mt-0.5 text-[15px] text-[#525B66]">
+            <div class="mt-6 border-t border-[#D4E4F3] pt-5">
+              <p class="text-[16px] font-bold text-[#162230]">{{ copy.noFileTitle }}</p>
+              <p class="mt-0.5 text-[15px] text-[#4A6078]">
                 {{ copy.noFileSubtitle }}
               </p>
 
@@ -643,7 +692,7 @@ function deleteAllMyData() {
                 <button
                   type="button"
                   :disabled="isAnalyzing"
-                  class="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#2F4BA8] px-5 text-[15px] font-semibold text-white disabled:opacity-50"
+                  class="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#1565A8] px-5 text-[15px] font-semibold text-[#FFFFFF] disabled:opacity-50"
                   @click="loadSamplePdf"
                 >
                   <FileText class="h-4 w-4" aria-hidden="true" />
@@ -653,32 +702,32 @@ function deleteAllMyData() {
                 <button
                   type="button"
                   :disabled="isAnalyzing"
-                  class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#D9DEE6] bg-white px-5 text-[15px] font-semibold text-[#22262B] disabled:opacity-50"
+                  class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#C5D9EC] bg-[#FFFFFF] px-5 text-[15px] font-semibold text-[#162230] disabled:opacity-50"
                   @click="loadSamplePhoto"
                 >
-                  <Camera class="h-4 w-4 text-[#2F4BA8]" aria-hidden="true" />
+                  <Camera class="h-4 w-4 text-[#1B6FA8]" aria-hidden="true" />
                   {{ copy.samplePhotoBtn }}
                 </button>
 
                 <button
                   type="button"
                   :disabled="isAnalyzing"
-                  class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#D9DEE6] bg-white px-5 text-[15px] font-semibold text-[#22262B] disabled:opacity-50"
+                  class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#C5D9EC] bg-[#FFFFFF] px-5 text-[15px] font-semibold text-[#162230] disabled:opacity-50"
                   @click="jumpToSampleCompare"
                 >
-                  <GitCompare class="h-4 w-4 text-[#2F4BA8]" aria-hidden="true" />
+                  <GitCompare class="h-4 w-4 text-[#1B6FA8]" aria-hidden="true" />
                   {{ copy.sampleCompareBtn }}
                 </button>
               </div>
             </div>
 
             <!-- Privacy Consent Toggle -->
-            <div class="mt-5 border-t border-[#E7EBF0] pt-4">
-              <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] text-[#525B66]">
+            <div class="mt-5 border-t border-[#D4E4F3] pt-4">
+              <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] text-[#4A6078]">
                 <input
                   v-model="saveConsent"
                   type="checkbox"
-                  class="h-4 w-4 accent-[#2F4BA8]"
+                  class="h-4 w-4 accent-[#1565A8]"
                 />
                 <span>{{ copy.saveConsentLanding }}</span>
               </label>
@@ -686,9 +735,9 @@ function deleteAllMyData() {
           </section>
 
           <!-- Specific "When to Consult a Professional" Card -->
-          <section class="rounded-[10px] border border-[#D9DEE6] bg-white p-5 sm:p-6">
-            <h2 class="text-[18px] font-bold text-[#22262B]">{{ copy.proTitle }}</h2>
-            <p class="mt-1.5 text-[16px] leading-relaxed text-[#525B66]">
+          <section class="rounded-[10px] border border-[#C5D9EC] bg-[#FAFCFF] p-5 sm:p-6">
+            <h2 class="font-editorial text-[20px] font-bold text-[#162230]">{{ copy.proTitle }}</h2>
+            <p class="mt-1.5 text-[16px] leading-relaxed text-[#4A6078]">
               {{ copy.proLandingBody }}
             </p>
           </section>
@@ -699,18 +748,18 @@ function deleteAllMyData() {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D9DEE6] bg-white px-4 text-[15px] font-semibold text-[#22262B]"
+              class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-4 text-[15px] font-semibold text-[#162230]"
               @click="resetToUpload"
             >
-              <Upload class="h-4 w-4 text-[#2F4BA8]" aria-hidden="true" />
+              <Upload class="h-4 w-4 text-[#1565A8]" aria-hidden="true" />
               {{ copy.explainAnotherBtn }}
             </button>
 
-            <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[14px] text-[#525B66]">
+            <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[14px] text-[#4A6078]">
               <input
                 v-model="saveConsent"
                 type="checkbox"
-                class="h-4 w-4 accent-[#2F4BA8]"
+                class="h-4 w-4 accent-[#1565A8]"
               />
               {{ copy.saveConsentWorkspace }}
             </label>
@@ -719,9 +768,9 @@ function deleteAllMyData() {
           <div
             v-if="errorMessage"
             role="alert"
-            class="flex items-start gap-2.5 rounded-[10px] border border-[#E05A86] bg-[#FF8FB3]/20 px-4 py-3.5 text-[16px] text-[#22262B]"
+            class="flex items-start gap-2.5 rounded-[10px] border border-[#D4627E] bg-[#FFA3BA]/25 px-4 py-3.5 text-[16px] text-[#162230]"
           >
-            <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-[#A61E4D]" aria-hidden="true" />
+            <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-[#9E1F2A]" aria-hidden="true" />
             <p>{{ errorMessage }}</p>
           </div>
 
@@ -744,18 +793,28 @@ function deleteAllMyData() {
     </main>
 
     <!-- Footer with Clear Delete All Data Button -->
-    <footer class="mt-12 border-t border-[#D9DEE6] bg-white py-6">
+    <footer class="mt-12 border-t border-[#C5D9EC] bg-[#FAFCFF] py-6">
       <div
         class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6"
       >
-        <div class="text-[14px] text-[#525B66]">
-          <p class="font-semibold text-[#22262B]">{{ copy.footerTitle }}</p>
+        <div class="text-[14px] text-[#4A6078]">
+          <p class="font-editorial text-[16px] font-bold text-[#162230]">
+            {{ copy.footerTitle }}
+            <span class="ml-1 text-[13px] font-semibold text-[#1B6FA8]" lang="sa">· वाच्</span>
+          </p>
           <p class="mt-0.5">{{ copy.footerSubtitle }}</p>
+          <p class="mt-1 text-[13px] text-[#5F7894]">
+            {{
+              selectedLanguage === 'id'
+                ? 'Terinspirasi dari Dewi Vāc (वाच्) — simbol bahasa, suara, dan pesan yang jernih dalam tradisi India dan Nusantara.'
+                : 'Inspired by Vāc (वाच्) — the shared Indian–Javanese symbol of clear speech, language, and truthful communication.'
+            }}
+          </p>
         </div>
 
         <button
           type="button"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#A61E4D] bg-white px-5 text-[15px] font-semibold text-[#A61E4D]"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9E1F2A] bg-[#FFFFFF] px-5 text-[15px] font-semibold text-[#9E1F2A]"
           @click="deleteAllMyData"
         >
           <Trash2 class="h-4 w-4" aria-hidden="true" />

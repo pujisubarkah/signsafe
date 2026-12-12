@@ -127,11 +127,13 @@ defineExpose({ clearCompare, loadSampleVersions })
 
 <template>
   <div class="space-y-6">
-    <section class="rounded-[10px] border border-[#D9DEE6] bg-white p-5 sm:p-6">
+    <section class="rounded-[10px] border border-[#C5D9EC] bg-[#FAFCFF] p-5 sm:p-6">
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div class="max-w-2xl">
-          <h1 class="text-[24px] font-bold text-[#22262B]">{{ copy.compareTitle }}</h1>
-          <p class="mt-1.5 text-[17px] leading-relaxed text-[#525B66]">
+          <h1 class="font-editorial text-[26px] font-bold text-[#162230]">
+            {{ copy.compareTitle }}
+          </h1>
+          <p class="mt-1.5 text-[17px] leading-relaxed text-[#4A6078]">
             {{ copy.compareSubtitle }}
           </p>
         </div>
@@ -139,7 +141,7 @@ defineExpose({ clearCompare, loadSampleVersions })
         <button
           type="button"
           :disabled="isComparing"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#2F4BA8] bg-white px-4 text-[15px] font-semibold text-[#2F4BA8] disabled:opacity-50"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#1565A8] bg-[#FFFFFF] px-4 text-[15px] font-semibold text-[#1565A8] disabled:opacity-50"
           @click="loadSampleVersions"
         >
           {{ copy.trySampleBtn }}
@@ -147,15 +149,14 @@ defineExpose({ clearCompare, loadSampleVersions })
       </div>
 
       <div class="mt-5 grid gap-4 md:grid-cols-2">
-        <!-- Version 1 -->
-        <div class="rounded-[10px] border border-dashed border-[#BFC6D1] bg-[#F6F7F9] p-4">
+        <div class="rounded-[10px] border border-dashed border-[#8EB8DF] bg-[#EEF5FB] p-4">
           <div class="mb-2 flex items-center justify-between">
-            <span class="text-[15px] font-bold text-[#22262B]">{{ copy.version1Title }}</span>
+            <span class="text-[15px] font-bold text-[#162230]">{{ copy.version1Title }}</span>
             <button
               v-if="version1Files.length"
               type="button"
               aria-label="Clear version 1"
-              class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#525B66]"
+              class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#4A6078]"
               @click="version1Files = []"
             >
               <X class="h-4 w-4" aria-hidden="true" />
@@ -166,9 +167,9 @@ defineExpose({ clearCompare, loadSampleVersions })
             <div
               v-for="f in version1Files"
               :key="f.name"
-              class="flex items-center gap-2 rounded-[8px] border border-[#D9DEE6] bg-white px-3 py-2.5 text-[15px] font-medium text-[#22262B]"
+              class="flex items-center gap-2 rounded-[8px] border border-[#C5D9EC] bg-[#FFFFFF] px-3 py-2.5 text-[15px] font-medium text-[#162230]"
             >
-              <FileText class="h-4 w-4 shrink-0 text-[#2F4BA8]" aria-hidden="true" />
+              <FileText class="h-4 w-4 shrink-0 text-[#1565A8]" aria-hidden="true" />
               <span class="truncate">{{ f.name }}</span>
             </div>
           </div>
@@ -177,9 +178,9 @@ defineExpose({ clearCompare, loadSampleVersions })
             v-else
             class="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[8px] px-3 py-5 text-center"
           >
-            <Upload class="mb-2 h-5 w-5 text-[#2F4BA8]" aria-hidden="true" />
-            <span class="text-[16px] font-semibold text-[#22262B]">{{ copy.uploadVersion1 }}</span>
-            <span class="mt-0.5 text-[14px] text-[#525B66]">{{ copy.uploadSubHint }}</span>
+            <Upload class="mb-2 h-5 w-5 text-[#1565A8]" aria-hidden="true" />
+            <span class="text-[16px] font-semibold text-[#162230]">{{ copy.uploadVersion1 }}</span>
+            <span class="mt-0.5 text-[14px] text-[#4A6078]">{{ copy.uploadSubHint }}</span>
             <input
               type="file"
               accept=".pdf,image/*"
@@ -190,15 +191,14 @@ defineExpose({ clearCompare, loadSampleVersions })
           </label>
         </div>
 
-        <!-- Version 2 -->
-        <div class="rounded-[10px] border border-dashed border-[#BFC6D1] bg-[#F6F7F9] p-4">
+        <div class="rounded-[10px] border border-dashed border-[#8EB8DF] bg-[#EEF5FB] p-4">
           <div class="mb-2 flex items-center justify-between">
-            <span class="text-[15px] font-bold text-[#22262B]">{{ copy.version2Title }}</span>
+            <span class="text-[15px] font-bold text-[#162230]">{{ copy.version2Title }}</span>
             <button
               v-if="version2Files.length"
               type="button"
               aria-label="Clear version 2"
-              class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#525B66]"
+              class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#4A6078]"
               @click="version2Files = []"
             >
               <X class="h-4 w-4" aria-hidden="true" />
@@ -209,9 +209,9 @@ defineExpose({ clearCompare, loadSampleVersions })
             <div
               v-for="f in version2Files"
               :key="f.name"
-              class="flex items-center gap-2 rounded-[8px] border border-[#D9DEE6] bg-white px-3 py-2.5 text-[15px] font-medium text-[#22262B]"
+              class="flex items-center gap-2 rounded-[8px] border border-[#C5D9EC] bg-[#FFFFFF] px-3 py-2.5 text-[15px] font-medium text-[#162230]"
             >
-              <FileText class="h-4 w-4 shrink-0 text-[#2F4BA8]" aria-hidden="true" />
+              <FileText class="h-4 w-4 shrink-0 text-[#1565A8]" aria-hidden="true" />
               <span class="truncate">{{ f.name }}</span>
             </div>
           </div>
@@ -220,9 +220,9 @@ defineExpose({ clearCompare, loadSampleVersions })
             v-else
             class="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[8px] px-3 py-5 text-center"
           >
-            <Upload class="mb-2 h-5 w-5 text-[#2F4BA8]" aria-hidden="true" />
-            <span class="text-[16px] font-semibold text-[#22262B]">{{ copy.uploadVersion2 }}</span>
-            <span class="mt-0.5 text-[14px] text-[#525B66]">{{ copy.uploadSubHint }}</span>
+            <Upload class="mb-2 h-5 w-5 text-[#1565A8]" aria-hidden="true" />
+            <span class="text-[16px] font-semibold text-[#162230]">{{ copy.uploadVersion2 }}</span>
+            <span class="mt-0.5 text-[14px] text-[#4A6078]">{{ copy.uploadSubHint }}</span>
             <input
               type="file"
               accept=".pdf,image/*"
@@ -237,7 +237,7 @@ defineExpose({ clearCompare, loadSampleVersions })
       <p
         v-if="errorMessage"
         role="alert"
-        class="mt-4 rounded-[8px] border border-[#E05A86] bg-[#FF8FB3]/20 px-4 py-3 text-[15px] text-[#22262B]"
+        class="mt-4 rounded-[8px] border border-[#D4627E] bg-[#FFA3BA]/25 px-4 py-3 text-[15px] text-[#162230]"
       >
         {{ errorMessage }}
       </p>
@@ -246,7 +246,7 @@ defineExpose({ clearCompare, loadSampleVersions })
         <button
           type="button"
           :disabled="isComparing || !version1Files.length || !version2Files.length"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#2F4BA8] px-6 text-[16px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#1565A8] px-6 text-[16px] font-semibold text-[#FFFFFF] disabled:cursor-not-allowed disabled:opacity-45"
           @click="runComparison"
         >
           <Loader2 v-if="isComparing" class="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -257,7 +257,7 @@ defineExpose({ clearCompare, loadSampleVersions })
         <button
           v-if="version1Files.length || version2Files.length || comparison"
           type="button"
-          class="inline-flex min-h-[44px] items-center rounded-full border border-[#D9DEE6] bg-white px-5 text-[15px] font-semibold text-[#22262B]"
+          class="inline-flex min-h-[44px] items-center rounded-full border border-[#C5D9EC] bg-[#FFFFFF] px-5 text-[15px] font-semibold text-[#162230]"
           @click="clearCompare"
         >
           {{ copy.clearBtn }}
@@ -269,19 +269,19 @@ defineExpose({ clearCompare, loadSampleVersions })
       <section
         class="rounded-[10px] border p-5 sm:p-6"
         :class="{
-          'border-[#E05A86] bg-[#FF8FB3]/20': comparison.overallVerdict === 'worse_for_worker',
-          'border-[#3EA86B] bg-[#8EE0B0]/30': comparison.overallVerdict === 'better_for_worker',
-          'border-[#D4B106] bg-[#FFE04D]/25': comparison.overallVerdict === 'mixed',
-          'border-[#D9DEE6] bg-white': comparison.overallVerdict === 'mostly_formatting'
+          'border-[#D4627E] bg-[#FFA3BA]/22': comparison.overallVerdict === 'worse_for_worker',
+          'border-[#4EA874] bg-[#9BE3B8]/30': comparison.overallVerdict === 'better_for_worker',
+          'border-[#C99B00] bg-[#FFE066]/25': comparison.overallVerdict === 'mixed',
+          'border-[#C5D9EC] bg-[#FAFCFF]': comparison.overallVerdict === 'mostly_formatting'
         }"
       >
-        <div class="flex flex-wrap items-center gap-2">
-          <span
-            class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[14px] font-bold"
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div
+            class="ink-stamp text-[12px]"
             :class="{
-              'bg-[#A61E4D] text-white': comparison.overallVerdict === 'worse_for_worker',
-              'bg-[#1D6F42] text-white': comparison.overallVerdict === 'better_for_worker',
-              'bg-[#22262B] text-white':
+              'ink-stamp-high': comparison.overallVerdict === 'worse_for_worker',
+              'ink-stamp-low': comparison.overallVerdict === 'better_for_worker',
+              'ink-stamp-medium':
                 comparison.overallVerdict === 'mixed' ||
                 comparison.overallVerdict === 'mostly_formatting'
             }"
@@ -297,62 +297,64 @@ defineExpose({ clearCompare, loadSampleVersions })
               aria-hidden="true"
             />
             <AlertTriangle v-else class="h-4 w-4" aria-hidden="true" />
-            {{
-              comparison.overallVerdict === 'worse_for_worker'
-                ? copy.verdictWorse
-                : comparison.overallVerdict === 'better_for_worker'
-                  ? copy.verdictBetter
-                  : comparison.overallVerdict === 'mixed'
-                    ? copy.verdictMixed
-                    : copy.verdictFormatting
-            }}
-          </span>
+            <span>
+              {{
+                comparison.overallVerdict === 'worse_for_worker'
+                  ? copy.verdictWorse
+                  : comparison.overallVerdict === 'better_for_worker'
+                    ? copy.verdictBetter
+                    : comparison.overallVerdict === 'mixed'
+                      ? copy.verdictMixed
+                      : copy.verdictFormatting
+              }}
+            </span>
+          </div>
         </div>
 
-        <p class="mt-3 text-[17px] leading-relaxed text-[#22262B]">{{ comparison.summary }}</p>
+        <p class="mt-4 text-[17px] leading-relaxed text-[#162230]">{{ comparison.summary }}</p>
 
         <div
           v-if="comparison.newRisksIntroduced?.length"
-          class="mt-4 rounded-[8px] border border-[#E05A86] bg-white p-4"
+          class="mt-4 rounded-[8px] border border-[#D4627E] bg-[#FFFFFF] p-4"
         >
-          <p class="text-[15px] font-bold text-[#8E163E]">{{ copy.newRisksTitle }}</p>
-          <ul class="mt-2 space-y-2 text-[16px] text-[#22262B]">
+          <p class="text-[15px] font-bold text-[#8B1723]">{{ copy.newRisksTitle }}</p>
+          <ul class="mt-2 space-y-2 text-[16px] text-[#162230]">
             <li
               v-for="(risk, idx) in comparison.newRisksIntroduced"
               :key="idx"
               class="flex items-start gap-2"
             >
-              <AlertTriangle class="mt-1 h-4 w-4 shrink-0 text-[#A61E4D]" aria-hidden="true" />
+              <AlertTriangle class="mt-1 h-4 w-4 shrink-0 text-[#9E1F2A]" aria-hidden="true" />
               <span>{{ risk }}</span>
             </li>
           </ul>
         </div>
 
-        <div class="mt-4 rounded-[8px] border border-[#D9DEE6] bg-white p-4 text-[16px] text-[#22262B]">
+        <div class="mt-4 rounded-[8px] border border-[#C5D9EC] bg-[#FFFFFF] p-4 text-[16px] text-[#162230]">
           <strong>{{ copy.recommendedActionLead }}</strong> {{ comparison.recommendedAction }}
         </div>
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-[20px] font-bold text-[#22262B]">
+        <h2 class="font-editorial text-[21px] font-bold text-[#162230]">
           {{ copy.changesListTitle(comparison.changes.length) }}
         </h2>
 
         <article
           v-for="(change, idx) in comparison.changes"
           :key="idx"
-          class="rounded-[10px] border border-[#D9DEE6] bg-white p-5"
+          class="rounded-[10px] border border-[#C5D9EC] bg-[#FAFCFF] p-5"
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-[18px] font-bold text-[#22262B]">{{ change.topic }}</h3>
+            <h3 class="font-editorial text-[19px] font-bold text-[#162230]">{{ change.topic }}</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[14px] text-[#525B66]">{{ change.location }}</span>
+              <span class="font-ledger text-[13px] text-[#1B6FA8]">{{ change.location }}</span>
               <span
                 class="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-bold"
                 :class="{
-                  'bg-[#8EE0B0]/55 text-[#155934]': change.impact === 'better_for_worker',
-                  'bg-[#FF8FB3]/45 text-[#7A1335]': change.impact === 'worse_for_worker',
-                  'bg-[#E7EBF0] text-[#22262B]': change.impact === 'neutral'
+                  'bg-[#9BE3B8]/60 text-[#145032]': change.impact === 'better_for_worker',
+                  'bg-[#FFA3BA]/55 text-[#8B1723]': change.impact === 'worse_for_worker',
+                  'bg-[#DCEBF8] text-[#162230]': change.impact === 'neutral'
                 }"
               >
                 <CheckCircle2
@@ -377,24 +379,24 @@ defineExpose({ clearCompare, loadSampleVersions })
             </div>
           </div>
 
-          <p class="mt-2 text-[17px] leading-relaxed text-[#22262B]">{{ change.explanation }}</p>
+          <p class="mt-2 text-[17px] leading-relaxed text-[#162230]">{{ change.explanation }}</p>
 
           <div class="mt-4 grid gap-3 sm:grid-cols-2">
             <div class="document-paper p-4">
-              <p class="text-[13px] font-bold text-[#525B66]">{{ copy.version1Label }}</p>
-              <p class="mt-1.5 font-serif text-[16px] leading-[1.6] text-[#22262B]">
+              <p class="text-[13px] font-bold text-[#1B6FA8]">{{ copy.version1Label }}</p>
+              <p class="mt-1.5 font-serif text-[16px] leading-[1.6] text-[#162230]">
                 “{{ change.version1Quote }}”
               </p>
             </div>
             <div class="document-paper p-4">
-              <p class="text-[13px] font-bold text-[#525B66]">{{ copy.version2Label }}</p>
+              <p class="text-[13px] font-bold text-[#1B6FA8]">{{ copy.version2Label }}</p>
               <p
-                class="mt-1.5 font-serif text-[16px] leading-[1.6] text-[#22262B]"
+                class="mt-1.5 font-serif text-[16px] leading-[1.6] text-[#162230]"
                 :class="
                   change.impact === 'worse_for_worker'
-                    ? 'bg-[#FF8FB3]/35 px-1'
+                    ? 'bg-[#FFA3BA]/40 px-1'
                     : change.impact === 'better_for_worker'
-                      ? 'bg-[#8EE0B0]/40 px-1'
+                      ? 'bg-[#9BE3B8]/45 px-1'
                       : ''
                 "
               >

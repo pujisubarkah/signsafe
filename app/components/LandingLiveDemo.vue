@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { AlertTriangle, RotateCcw, Sparkles } from 'lucide-vue-next'
+import { AlertOctagon, AlertTriangle, RotateCcw, Sparkles } from 'lucide-vue-next'
 import type { LanguageCode } from '../../shared/types/contract'
 import { getUiCopy } from '../utils/i18n'
 
@@ -33,25 +33,61 @@ function toggleExplain() {
 </script>
 
 <template>
-  <section aria-labelledby="demo-heading" class="space-y-4">
-    <div class="max-w-2xl">
-      <h1 id="demo-heading" class="text-[26px] font-bold leading-tight text-[#22262B] sm:text-[32px]">
-        {{ copy.demoTitle }}
-      </h1>
-      <p class="mt-2 text-[17px] leading-relaxed text-[#525B66]">
-        {{ copy.demoSubtitle }}
-      </p>
+  <section aria-labelledby="demo-heading" class="space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#C5D9EC] pb-5">
+      <div class="max-w-2xl">
+        <h1
+          id="demo-heading"
+          class="font-editorial text-[28px] font-bold leading-[1.2] text-[#162230] sm:text-[36px]"
+        >
+          {{ copy.demoTitle }}
+        </h1>
+        <p class="mt-2.5 text-[17px] leading-relaxed text-[#4A6078]">
+          {{ copy.demoSubtitle }}
+        </p>
+      </div>
+
+      <!-- Subtle Heritage Bridge Pill (Vāc · India x Jawa) -->
+      <div class="space-y-2 sm:text-right">
+        <p class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1B6FA8]">
+          <span lang="sa" class="text-[15px]">वाच्</span>
+          <span>·</span>
+          <span>
+            {{
+              language === 'id'
+                ? 'Suara jernih lintas bahasa (Dewi Vāc)'
+                : 'Clear speech across languages · Vāc'
+            }}
+          </span>
+        </p>
+        <div class="flex flex-wrap items-center gap-1.5 sm:justify-end text-[13px] font-medium text-[#162230]">
+          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">English</span>
+          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">Indonesia</span>
+          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">हिन्दी</span>
+          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">Basa Jawa</span>
+        </div>
+      </div>
     </div>
 
-    <!-- Live Interactive Clause Paper Demo -->
-    <div class="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
-      <!-- Paper Snippet -->
+    <!-- Live Interactive Archival Clause Folio Demo -->
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
+      <!-- Physical Paper Folio Snippet -->
       <div class="document-paper p-5 sm:p-7">
-        <div class="mb-3 flex items-center justify-between border-b border-[#E5E0D5] pb-2.5 text-[14px] text-[#525B66]">
-          <span class="font-semibold text-[#22262B]">{{ copy.demoPaperHeader }}</span>
-          <span class="margin-hand text-[20px] text-[#2F4BA8]">
-            {{ isExplained ? copy.demoMarginMarked : copy.demoMarginOriginal }}
-          </span>
+        <div class="folio-rule mb-4 flex flex-wrap items-center justify-between gap-2 pb-3">
+          <div>
+            <span class="block text-[13px] font-semibold text-[#1B6FA8]">
+              {{ copy.demoPaperHeader }}
+            </span>
+            <span class="margin-hand text-[19px] text-[#1565A8]">
+              {{ isExplained ? copy.demoMarginMarked : copy.demoMarginOriginal }}
+            </span>
+          </div>
+
+          <!-- Tilted Red Ink Stamp appears once Explained -->
+          <div v-if="isExplained" class="ink-stamp ink-stamp-high text-[12px]">
+            <AlertOctagon class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{{ language === 'id' ? 'Risiko tinggi · cek dulu' : 'High risk · check first' }}</span>
+          </div>
         </div>
 
         <p class="document-prose">
@@ -76,17 +112,17 @@ function toggleExplain() {
           until contract completion.
         </p>
 
-        <div v-if="isExplained" class="mt-4 flex flex-wrap gap-3 text-[13px] font-medium text-[#22262B]">
+        <div v-if="isExplained" class="mt-4 flex flex-wrap gap-3 text-[13px] font-medium text-[#162230]">
           <span class="inline-flex items-center gap-1.5">
-            <span class="inline-block h-3 w-3 rounded-[2px] bg-[#C7D7FF]" />
+            <span class="inline-block h-3 w-3 rounded-[2px] border border-[#68B5EE] bg-[#B8DDFB]" />
             {{ copy.demoLegendObligation }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="inline-block h-3 w-3 rounded-[2px] bg-[#FFE04D]" />
+            <span class="inline-block h-3 w-3 rounded-[2px] border border-[#D4B106] bg-[#FFE066]" />
             {{ copy.demoLegendMoney }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="inline-block h-3 w-3 rounded-[2px] bg-[#FF8FB3]" />
+            <span class="inline-block h-3 w-3 rounded-[2px] border border-[#D8658B] bg-[#FFA3BA]" />
             {{ copy.demoLegendRisk }}
           </span>
         </div>
@@ -97,8 +133,8 @@ function toggleExplain() {
             class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[16px] font-semibold transition-colors"
             :class="
               isExplained
-                ? 'border border-[#D9DEE6] bg-white text-[#22262B]'
-                : 'bg-[#2F4BA8] text-white'
+                ? 'border border-[#8EB8DF] bg-[#FAFCFF] text-[#162230]'
+                : 'bg-[#1565A8] text-[#FFFFFF]'
             "
             @click="toggleExplain"
           >
@@ -106,46 +142,66 @@ function toggleExplain() {
             <Sparkles v-else class="h-4 w-4" aria-hidden="true" />
             {{ isExplained ? copy.demoBtnOriginal : copy.demoBtnExplain }}
           </button>
-          <span v-if="!isExplained" class="text-[14px] text-[#525B66]">
+          <span v-if="!isExplained" class="text-[14px] text-[#4A6078]">
             {{ copy.demoBtnHint }}
           </span>
         </div>
       </div>
 
-      <!-- Plain-Language Output Card -->
+      <!-- Editorial Inspection Ledger Card -->
       <div
         class="rounded-[10px] border p-5 sm:p-6"
         :class="
           isExplained
-            ? 'border-[#D9DEE6] bg-white'
-            : 'border-dashed border-[#C7CDD8] bg-[#F6F7F9]'
+            ? 'border-[#C5D9EC] bg-[#FAFCFF]'
+            : 'border-dashed border-[#8EB8DF] bg-[#DCEBF8]/60'
         "
       >
         <template v-if="isExplained">
-          <h2 class="text-[18px] font-bold text-[#22262B]">{{ copy.demoOutputTitle }}</h2>
+          <h2 class="font-editorial text-[20px] font-bold text-[#162230]">
+            {{ copy.demoOutputTitle }}
+          </h2>
 
-          <ul class="mt-3.5 space-y-3 text-[17px] leading-relaxed text-[#22262B]">
-            <li class="rounded-[8px] border border-[#8BA7EB]/60 bg-[#C7D7FF]/30 px-3.5 py-2.5">
+          <!-- Quick Monospace Audit Figures -->
+          <div class="mt-3 grid grid-cols-3 gap-2 border-y border-[#C5D9EC] py-3 text-center">
+            <div>
+              <span class="font-ledger block text-[16px] font-bold text-[#162230]">24 mo</span>
+              <span class="text-[12px] text-[#4A6078]">{{ language === 'id' ? 'Masa ikatan' : 'Lock-in' }}</span>
+            </div>
+            <div class="border-x border-[#C5D9EC]">
+              <span class="font-ledger block text-[16px] font-bold text-[#9E1F2A]">USD 3,750</span>
+              <span class="text-[12px] text-[#4A6078]">{{ language === 'id' ? 'Denda resign' : 'Exit penalty' }}</span>
+            </div>
+            <div>
+              <span class="font-ledger block text-[16px] font-bold text-[#9E1F2A]">48 hrs</span>
+              <span class="text-[12px] text-[#4A6078]">{{ language === 'id' ? 'Tahan paspor' : 'Passport hold' }}</span>
+            </div>
+          </div>
+
+          <ul class="mt-4 space-y-3 text-[16px] leading-relaxed text-[#162230]">
+            <li class="rounded-[8px] border border-[#68B5EE]/70 bg-[#B8DDFB]/35 px-3.5 py-2.5">
               <strong class="font-semibold">{{ copy.demoPointObligationLead }}</strong>
               {{ copy.demoPointObligationBody }}
             </li>
-            <li class="rounded-[8px] border border-[#D9BC2B]/70 bg-[#FFE04D]/30 px-3.5 py-2.5">
+            <li class="rounded-[8px] border border-[#D4B106]/80 bg-[#FFE066]/35 px-3.5 py-2.5">
               <strong class="font-semibold">{{ copy.demoPointMoneyLead }}</strong>
               {{ copy.demoPointMoneyBody }}
             </li>
-            <li class="rounded-[8px] border border-[#E05A86] bg-[#FF8FB3]/25 px-3.5 py-2.5">
-              <div class="flex items-center gap-1.5 font-bold text-[#8E163E]">
+            <li class="rounded-[8px] border border-[#C94D6D] bg-[#FFA3BA]/30 px-3.5 py-2.5">
+              <div class="flex items-center gap-1.5 font-bold text-[#8B1723]">
                 <AlertTriangle class="h-4 w-4 shrink-0" aria-hidden="true" />
                 {{ copy.demoPointRiskTitle }}
               </div>
-              <p class="mt-1 text-[16px]">{{ copy.demoPointRiskBody }}</p>
+              <p class="mt-1">{{ copy.demoPointRiskBody }}</p>
             </li>
           </ul>
         </template>
 
         <template v-else>
-          <h2 class="text-[17px] font-bold text-[#22262B]">{{ copy.demoPlaceholderTitle }}</h2>
-          <p class="mt-2 text-[16px] leading-relaxed text-[#525B66]">
+          <h2 class="font-editorial text-[19px] font-bold text-[#162230]">
+            {{ copy.demoPlaceholderTitle }}
+          </h2>
+          <p class="mt-2 text-[16px] leading-relaxed text-[#4A6078]">
             {{ copy.demoPlaceholderBody }}
           </p>
         </template>

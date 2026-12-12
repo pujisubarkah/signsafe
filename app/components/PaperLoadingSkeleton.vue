@@ -31,44 +31,42 @@ onBeforeUnmount(() => {
     aria-live="polite"
     class="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]"
   >
-    <!-- Left: Paper-shaped skeleton -->
     <div class="document-paper p-6 sm:p-9">
-      <div class="mb-6 flex items-center justify-between border-b border-[#E5E0D5] pb-3">
-        <span class="truncate text-[15px] font-semibold text-[#22262B]">
+      <div class="folio-rule mb-6 flex items-center justify-between pb-3">
+        <span class="truncate text-[15px] font-semibold text-[#162230]">
           {{ props.fileName || copy.loadingSteps[0] }}
         </span>
-        <span class="margin-hand shrink-0 text-[19px] text-[#2F4BA8]">
+        <span class="margin-hand shrink-0 text-[19px] text-[#1565A8]">
           {{ copy.loadingHandNote }}
         </span>
       </div>
 
       <div class="space-y-4">
-        <div class="skeleton-line h-5 w-3/4 rounded-[2px] bg-[#E5E0D5]" />
+        <div class="skeleton-line h-5 w-3/4 rounded-[2px] bg-[#D6E5F4]" />
         <div class="space-y-2.5 pt-2">
-          <div class="skeleton-line h-4 w-full rounded-[2px] bg-[#ECE8DF]" />
-          <div class="skeleton-line h-4 w-11/12 rounded-[2px] bg-[#FFE04D]/45" />
-          <div class="skeleton-line h-4 w-5/6 rounded-[2px] bg-[#ECE8DF]" />
+          <div class="skeleton-line h-4 w-full rounded-[2px] bg-[#E5EFF9]" />
+          <div class="skeleton-line h-4 w-11/12 rounded-[2px] bg-[#FFE066]/55" />
+          <div class="skeleton-line h-4 w-5/6 rounded-[2px] bg-[#E5EFF9]" />
         </div>
         <div class="space-y-2.5 pt-3">
-          <div class="skeleton-line h-4 w-2/5 rounded-[2px] bg-[#E5E0D5]" />
-          <div class="skeleton-line h-4 w-full rounded-[2px] bg-[#ECE8DF]" />
-          <div class="skeleton-line h-4 w-4/5 rounded-[2px] bg-[#FF8FB3]/40" />
-          <div class="skeleton-line h-4 w-11/12 rounded-[2px] bg-[#ECE8DF]" />
+          <div class="skeleton-line h-4 w-2/5 rounded-[2px] bg-[#D6E5F4]" />
+          <div class="skeleton-line h-4 w-full rounded-[2px] bg-[#E5EFF9]" />
+          <div class="skeleton-line h-4 w-4/5 rounded-[2px] bg-[#FFA3BA]/45" />
+          <div class="skeleton-line h-4 w-11/12 rounded-[2px] bg-[#E5EFF9]" />
         </div>
         <div class="space-y-2.5 pt-3">
-          <div class="skeleton-line h-4 w-1/3 rounded-[2px] bg-[#E5E0D5]" />
-          <div class="skeleton-line h-4 w-full rounded-[2px] bg-[#C7D7FF]/50" />
-          <div class="skeleton-line h-4 w-3/4 rounded-[2px] bg-[#ECE8DF]" />
+          <div class="skeleton-line h-4 w-1/3 rounded-[2px] bg-[#D6E5F4]" />
+          <div class="skeleton-line h-4 w-full rounded-[2px] bg-[#B8DDFB]/55" />
+          <div class="skeleton-line h-4 w-3/4 rounded-[2px] bg-[#E5EFF9]" />
         </div>
       </div>
     </div>
 
-    <!-- Right: Honest progress panel -->
-    <div class="rounded-[10px] border border-[#D9DEE6] bg-white p-6">
-      <h2 class="text-[19px] font-bold text-[#22262B]">
+    <div class="rounded-[10px] border border-[#C5D9EC] bg-[#FAFCFF] p-6">
+      <h2 class="font-editorial text-[21px] font-bold text-[#162230]">
         {{ copy.loadingSteps[currentStepIdx] }}
       </h2>
-      <p class="mt-2 text-[16px] text-[#525B66]">
+      <p class="mt-2 text-[16px] text-[#4A6078]">
         {{ copy.loadingHelp }}
       </p>
 
@@ -78,17 +76,17 @@ onBeforeUnmount(() => {
           :key="label"
           class="flex items-center gap-2.5"
           :class="
-            idx <= currentStepIdx ? 'font-semibold text-[#22262B]' : 'text-[#7B8491]'
+            idx <= currentStepIdx ? 'font-semibold text-[#162230]' : 'text-[#5F7894]'
           "
         >
           <span
             class="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
             :class="
               idx < currentStepIdx
-                ? 'bg-[#3EA86B]'
+                ? 'bg-[#1E6B43]'
                 : idx === currentStepIdx
-                  ? 'bg-[#2F4BA8]'
-                  : 'bg-[#D9DEE6]'
+                  ? 'bg-[#1565A8]'
+                  : 'bg-[#C5D9EC]'
             "
           />
           <span>{{ label }}</span>

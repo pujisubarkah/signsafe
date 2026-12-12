@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ExternalLink, FileImage, FileText } from 'lucide-vue-next'
+import { AlertOctagon, AlertTriangle, ExternalLink, FileImage, FileText, ShieldCheck } from 'lucide-vue-next'
 import type {
   ChatMessage,
   ContractAnalysis,
@@ -42,6 +42,41 @@ const anchors = computed(() =>
 )
 const pages = computed(() => buildPaperPages(props.analysis, props.files, anchors.value))
 const highlighted = computed(() => highlightPages(pages.value, anchors.value))
+
+// Compute per-page highlight indicators (risks, deadlines/money, obligations)
+const pageIndicators = computed(() =>
+  highlighted.value.renderedPages.map((page) => {
+    const colors = new Set<HighlightAnchor['color']>()
+    let riskCount = 0
+    for (const para of page.paragraphs) {
+      for (const seg of para.segments) {
+        if (seg.anchor) {
+          colors.add(seg.anchor.color)
+          if (seg.anchor.color === 'pink') riskCount += 1
+        }
+      }
+    }
+    return {
+      pageNumber: page.pageNumber,
+      hasPink: colors.has('pink'),
+      hasYellow: colors.has('yellow'),
+      hasBlue: colors.has('blue'),
+      riskCount
+    }
+  })
+)
+
+const stampLabel = computed(() => {
+  const count = props.analysis.riskyTerms.length
+  const isId = props.language === 'id'
+  if (props.analysis.overallRiskLevel === 'high') {
+    return isId ? `Risiko tinggi · ${count} pasal` : `High risk · ${count} flags`
+  }
+  if (props.analysis.overallRiskLevel === 'medium') {
+    return isId ? `Perlu dicek · ${count} pasal` : `Review · ${count} flags`
+  }
+  return isId ? 'Risiko rendah' : 'Low risk'
+})
 
 function triggerSweepOnce() {
   hasSwept.value = false
@@ -90,6 +125,20 @@ watch(
     }, 2000)
   }
 )
+
+function jumpToPage(pageNum: number) {
+  if (!import.meta.client) return
+  viewTab.value = 'text'
+  nextTick(() => {
+    const el = paperRoot.value?.querySelector<HTMLElement>(`[data-paper-page="${pageNum}"]`)
+    if (!el) return
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start'
+    })
+  })
+}
 
 const originalPreviews = ref<Array<{ name: string; mimeType: string; url: string; isPdf: boolean }>>(
   []
@@ -170,35 +219,35 @@ function highlightColorClass(color: HighlightAnchor['color']): string {
 function marginColorClass(color: HighlightAnchor['color']): string {
   switch (color) {
     case 'pink':
-      return 'text-[#A61E4D]'
+      return 'text-[#9E1F2A]'
     case 'blue':
-      return 'text-[#2F4BA8]'
+      return 'text-[#1565A8]'
     case 'green':
-      return 'text-[#1D6F42]'
+      return 'text-[#1A5E3B]'
     default:
-      return 'text-[#7A5900]'
+      return 'text-[#855200]'
   }
 }
 </script>
 
 <template>
   <div ref="paperRoot" class="space-y-4">
-    <!-- Top Tab Bar + Highlighter Legend -->
+    <!-- Top Desk Strip: Text / Original Toggle + Page Jump Map -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div
         role="tablist"
         aria-label="Document view"
-        class="inline-flex rounded-full border border-[#D9DEE6] bg-white p-1"
+        class="inline-flex rounded-full border border-[#C5D9EC] bg-[#FAFCFF] p-1"
       >
         <button
           type="button"
           role="tab"
           :aria-selected="viewTab === 'text'"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors"
           :class="
             viewTab === 'text'
-              ? 'bg-[#22262B] text-white'
-              : 'text-[#525B66] hover:text-[#22262B]'
+              ? 'bg-[#162230] text-[#FFFFFF]'
+              : 'text-[#4A6078]'
           "
           @click="viewTab = 'text'"
         >
@@ -209,11 +258,11 @@ function marginColorClass(color: HighlightAnchor['color']): string {
           type="button"
           role="tab"
           :aria-selected="viewTab === 'original'"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors"
           :class="
             viewTab === 'original'
-              ? 'bg-[#22262B] text-white'
-              : 'text-[#525B66] hover:text-[#22262B]'
+              ? 'bg-[#162230] text-[#FFFFFF]'
+              : 'text-[#4A6078]'
           "
           @click="viewTab = 'original'"
         >
@@ -222,50 +271,96 @@ function marginColorClass(color: HighlightAnchor['color']): string {
         </button>
       </div>
 
-      <!-- Accessible Color Legend -->
+      <!-- Page Risk Map Navigator -->
       <div
-        v-if="viewTab === 'text'"
-        class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-medium text-[#22262B]"
+        v-if="viewTab === 'text' && pageIndicators.length > 1"
+        aria-label="Page risk map"
+        class="flex flex-wrap items-center gap-1.5"
       >
-        <span class="inline-flex items-center gap-1.5">
-          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#D9BC2B] bg-[#FFE04D]" />
-          {{ copy.legendDeadlineMoney }}
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#D8658B] bg-[#FF8FB3]" />
-          {{ copy.legendRisk }}
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#8BA7EB] bg-[#C7D7FF]" />
-          {{ copy.legendObligation }}
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#54B57D] bg-[#8EE0B0]" />
-          {{ copy.legendChat }}
-        </span>
+        <button
+          v-for="p in pageIndicators"
+          :key="p.pageNumber"
+          type="button"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3.5 text-[13px] font-semibold text-[#162230]"
+          @click="jumpToPage(p.pageNumber)"
+        >
+          <span class="font-ledger">{{ language === 'id' ? `Hal ${p.pageNumber}` : `P.${p.pageNumber}` }}</span>
+          <span class="inline-flex items-center gap-1" aria-hidden="true">
+            <span v-if="p.hasPink" class="h-2.5 w-2.5 rounded-full bg-[#D14969]" />
+            <span v-if="p.hasYellow" class="h-2.5 w-2.5 rounded-full bg-[#E5B822]" />
+            <span v-if="p.hasBlue" class="h-2.5 w-2.5 rounded-full bg-[#4B72B8]" />
+          </span>
+        </button>
       </div>
     </div>
 
-    <p v-if="viewTab === 'text'" class="text-[14px] text-[#525B66]">
-      {{ copy.paperTapHint }}
-    </p>
+    <!-- Accessible Legend -->
+    <div
+      v-if="viewTab === 'text'"
+      class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#4A6078]"
+    >
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-medium text-[#162230]">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#D4B106] bg-[#FFE066]" />
+          {{ copy.legendDeadlineMoney }}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#D8658B] bg-[#FFA3BA]" />
+          {{ copy.legendRisk }}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#68B5EE] bg-[#B8DDFB]" />
+          {{ copy.legendObligation }}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-3.5 w-3.5 rounded-[2px] border border-[#4EA874] bg-[#9BE3B8]" />
+          {{ copy.legendChat }}
+        </span>
+      </div>
+      <span>{{ copy.paperTapHint }}</span>
+    </div>
 
-    <!-- TAB 1: HIGHLIGHTED PAPER SHEETS -->
+    <!-- TAB 1: HIGHLIGHTED ARCHIVAL PAPER SHEETS -->
     <div v-if="viewTab === 'text'" class="space-y-6">
       <article
         v-for="page in highlighted.renderedPages"
         :key="page.pageNumber"
-        class="document-paper px-5 py-7 sm:px-9 sm:py-10"
+        :data-paper-page="page.pageNumber"
+        class="document-paper px-5 py-7 sm:px-9 sm:py-9"
       >
-        <header class="mb-6 flex items-baseline justify-between gap-2 border-b border-[#E5E0D5] pb-3">
-          <span class="text-[14px] font-semibold text-[#525B66]">
-            {{ analysis.documentTitle }}
-          </span>
-          <span class="shrink-0 text-[13px] font-medium text-[#525B66]">
-            {{ pageHeadingText(page.pageNumber, highlighted.renderedPages.length) }}
-          </span>
+        <!-- Archival Folio Header with Double Rule & Ink Stamp on Page 1 -->
+        <header class="folio-rule mb-6 flex flex-wrap items-center justify-between gap-3 pb-3.5">
+          <div class="min-w-0">
+            <span class="block text-[13px] font-semibold text-[#1B6FA8]">
+              {{ pageHeadingText(page.pageNumber, highlighted.renderedPages.length) }}
+            </span>
+            <span class="block truncate font-editorial text-[15px] font-semibold text-[#162230]">
+              {{ analysis.documentTitle }}
+            </span>
+          </div>
+
+          <!-- Official Rubber Ink Stamp (Page 1 only) -->
+          <div
+            v-if="page.pageNumber === 1"
+            class="ink-stamp text-[12px]"
+            :class="{
+              'ink-stamp-high': analysis.overallRiskLevel === 'high',
+              'ink-stamp-medium': analysis.overallRiskLevel === 'medium',
+              'ink-stamp-low': analysis.overallRiskLevel === 'low'
+            }"
+          >
+            <AlertOctagon v-if="analysis.overallRiskLevel === 'high'" class="h-3.5 w-3.5" aria-hidden="true" />
+            <AlertTriangle
+              v-else-if="analysis.overallRiskLevel === 'medium'"
+              class="h-3.5 w-3.5"
+              aria-hidden="true"
+            />
+            <ShieldCheck v-else class="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{{ stampLabel }}</span>
+          </div>
         </header>
 
+        <!-- Paper Paragraphs -->
         <div class="space-y-5">
           <div
             v-for="(para, pIdx) in page.paragraphs"
@@ -276,8 +371,8 @@ function marginColorClass(color: HighlightAnchor['color']): string {
               class="document-prose"
               :class="
                 isHeadingParagraph(para.raw)
-                  ? 'mt-2 font-bold text-[#22262B]'
-                  : 'font-normal text-[#22262B]'
+                  ? 'mt-2 font-bold text-[#162230]'
+                  : 'font-normal text-[#162230]'
               "
             >
               <template v-for="(seg, sIdx) in para.segments" :key="sIdx">
@@ -308,6 +403,7 @@ function marginColorClass(color: HighlightAnchor['color']): string {
               </template>
             </p>
 
+            <!-- Small Handwritten Margin Notes (Caveat ONLY here) -->
             <div
               v-if="para.marginNotes.length"
               class="flex flex-wrap gap-1.5 pt-0.5 sm:w-24 sm:flex-col sm:items-end sm:gap-1"
@@ -327,16 +423,16 @@ function marginColorClass(color: HighlightAnchor['color']): string {
         </div>
       </article>
 
-      <!-- Unmatched Verbatim Quotes Sheet -->
+      <!-- Additional Unmatched Verbatim Quotes Sheet -->
       <article
         v-if="highlighted.unmatchedAnchors.length > 0"
         class="document-paper px-5 py-6 sm:px-9 sm:py-8"
       >
-        <header class="mb-4 border-b border-[#E5E0D5] pb-2.5">
-          <h3 class="text-[16px] font-bold text-[#22262B]">
+        <header class="folio-rule mb-4 pb-2.5">
+          <h3 class="font-editorial text-[17px] font-bold text-[#162230]">
             {{ copy.extraQuotesTitle }}
           </h3>
-          <p class="mt-0.5 text-[14px] text-[#525B66]">
+          <p class="mt-0.5 text-[14px] text-[#4A6078]">
             {{ copy.extraQuotesSubtitle }}
           </p>
         </header>
@@ -347,7 +443,7 @@ function marginColorClass(color: HighlightAnchor['color']): string {
             :key="anchor.id"
             class="document-prose"
           >
-            <span class="mr-2 font-sans text-[13px] font-semibold text-[#525B66]">
+            <span class="font-ledger mr-2 text-[13px] font-semibold text-[#1B6FA8]">
               [{{ anchor.location }}]
             </span>
             <button
@@ -385,13 +481,13 @@ function marginColorClass(color: HighlightAnchor['color']): string {
         :key="item.name"
         class="document-paper overflow-hidden p-4 sm:p-6"
       >
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-2.5">
-          <span class="truncate text-[14px] font-semibold text-[#22262B]">{{ item.name }}</span>
+        <div class="folio-rule mb-3 flex flex-wrap items-center justify-between gap-2 pb-2.5">
+          <span class="truncate text-[14px] font-semibold text-[#162230]">{{ item.name }}</span>
           <a
             :href="item.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D9DEE6] bg-white px-3.5 text-[14px] font-semibold text-[#2F4BA8]"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3.5 text-[14px] font-semibold text-[#1565A8]"
           >
             <ExternalLink class="h-4 w-4" aria-hidden="true" />
             {{ copy.openNewTab }}
@@ -402,13 +498,13 @@ function marginColorClass(color: HighlightAnchor['color']): string {
           v-if="item.isPdf"
           :src="item.url"
           :title="item.name"
-          class="h-[640px] w-full rounded-[2px] border border-[#E5E0D5] bg-[#F6F7F9]"
+          class="h-[640px] w-full rounded-[2px] border border-[#C5D9EC] bg-[#EEF5FB]"
         />
         <img
           v-else
           :src="item.url"
           :alt="item.name"
-          class="mx-auto max-h-[760px] w-auto rounded-[2px] border border-[#E5E0D5]"
+          class="mx-auto max-h-[760px] w-auto rounded-[2px] border border-[#C5D9EC]"
         />
       </div>
     </div>

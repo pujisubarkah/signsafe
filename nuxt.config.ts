@@ -10,7 +10,9 @@ export default defineNuxtConfig({
     families: [
       { name: 'Plus Jakarta Sans', provider: 'google', weights: [400, 500, 600, 700, 800] },
       { name: 'Source Serif 4', provider: 'google', weights: [400, 500, 600, 700] },
-      { name: 'Caveat', provider: 'google', weights: [500, 600, 700] }
+      { name: 'IBM Plex Mono', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Caveat', provider: 'google', weights: [500, 600, 700] },
+      { name: 'Noto Sans Devanagari', provider: 'google', weights: [400, 500, 600, 700] }
     ]
   },
 
