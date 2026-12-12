@@ -2,7 +2,7 @@
 
 Edvinci AI Hackathon 2026, track **PS-03 (AI for local communities)**.
 
-**Live:** `[TODO: Add your Vercel / Netlify URL]`  
+**Live:** https://signsafe-three.vercel.app/  
 **Demo video:** `[TODO: Add your YouTube / Loom / Google Drive link]`
 
 ## Problem
