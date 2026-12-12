@@ -41,6 +41,7 @@ const isDragging = ref(false)
 const errorMessage = ref('')
 const statusNotice = ref('')
 const hasServerApiKey = ref(true)
+const activeModelName = ref('gemini-3.5-flash-lite')
 const customApiKey = ref('')
 const showSettings = ref(false)
 
@@ -67,8 +68,9 @@ const currentAnalysis = computed<ContractAnalysis | null>(() => {
 
 onMounted(async () => {
   try {
-    const health = await $fetch<{ ok: boolean; hasServerApiKey: boolean }>('/api/health')
+    const health = await $fetch<{ ok: boolean; hasServerApiKey: boolean; model?: string }>('/api/health')
     hasServerApiKey.value = health.hasServerApiKey
+    if (health.model) activeModelName.value = health.model
   } catch {
     // ignore health check error
   }
@@ -431,15 +433,20 @@ function deleteAllMyData() {
         <button
           type="button"
           :aria-label="copy.settingsAria"
-          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border text-[#162230]"
+          :aria-expanded="showSettings"
+          aria-haspopup="dialog"
+          class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-3 text-[14px] font-semibold text-[#162230] transition-colors"
           :class="
-            !hasServerApiKey && !customApiKey
-              ? 'border-[#C99B00] bg-[#FFE066]/45'
-              : 'border-[#C5D9EC] bg-[#FFFFFF]'
+            showSettings
+              ? 'border-[#1565A8] bg-[#1565A8] text-[#FFFFFF]'
+              : !hasServerApiKey && !customApiKey
+                ? 'border-[#C99B00] bg-[#FFE066]/45'
+                : 'border-[#C5D9EC] bg-[#FFFFFF]'
           "
           @click="showSettings = !showSettings"
         >
           <Settings class="h-4 w-4" aria-hidden="true" />
+          <span class="hidden sm:inline">{{ selectedLanguage === 'id' ? 'Pengaturan' : 'Settings' }}</span>
         </button>
       </div>
 
@@ -454,16 +461,16 @@ function deleteAllMyData() {
       </div>
     </header>
 
-    <!-- Optional API Key Drawer -->
+    <!-- Missing Server Key Notice (only shown if server key is absent and no custom key entered) -->
     <div
-      v-if="showSettings || (!hasServerApiKey && !customApiKey)"
+      v-if="!hasServerApiKey && !customApiKey"
       class="border-b border-[#C99B00] bg-[#FFFBEB] px-4 py-3"
     >
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div class="flex items-start gap-2 text-[14px] text-[#162230]">
           <KeyRound class="mt-0.5 h-4 w-4 shrink-0 text-[#1B6FA8]" aria-hidden="true" />
           <p>
-            <strong>{{ hasServerApiKey ? copy.apiKeyOptional : copy.apiKeyMissing }}</strong>
+            <strong>{{ copy.apiKeyMissing }}</strong>
             {{ copy.apiKeyHintBefore }}
             <a
               href="https://aistudio.google.com/apikey"
@@ -476,25 +483,163 @@ function deleteAllMyData() {
             {{ copy.apiKeyHintAfter }}
           </p>
         </div>
+        <button
+          type="button"
+          class="inline-flex min-h-[44px] items-center rounded-full bg-[#1565A8] px-4 text-[14px] font-semibold text-[#FFFFFF]"
+          @click="showSettings = true"
+        >
+          {{ selectedLanguage === 'id' ? 'Masukkan kunci API' : 'Enter API key' }}
+        </button>
+      </div>
+    </div>
 
-        <div class="flex items-center gap-2">
-          <label for="gemini-key-input" class="sr-only">Gemini API key</label>
-          <input
-            id="gemini-key-input"
-            v-model="customApiKey"
-            type="password"
-            placeholder="AIza..."
-            class="min-h-[44px] w-56 rounded-full border border-[#8EB8DF] bg-[#FFFFFF] px-4 text-[14px] text-[#162230]"
-          />
+    <!-- Functional Settings Dialog (always visible from any scroll position) -->
+    <div
+      v-if="showSettings"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-[#162230]/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-dialog-title"
+      @click.self="showSettings = false"
+      @keydown.esc="showSettings = false"
+    >
+      <div class="w-full max-w-lg rounded-[12px] border border-[#C5D9EC] bg-[#FAFCFF] p-5 sm:p-6">
+        <div class="folio-rule flex items-center justify-between gap-3 pb-3">
+          <div>
+            <h2 id="settings-dialog-title" class="font-editorial text-[21px] font-bold text-[#162230]">
+              {{ selectedLanguage === 'id' ? 'Pengaturan SignSafe' : 'SignSafe settings' }}
+            </h2>
+            <p class="text-[13px] text-[#4A6078]">
+              {{ selectedLanguage === 'id' ? 'Bahasa, kenyamanan baca, privasi, dan koneksi AI' : 'Language, reading comfort, privacy, and AI connection' }}
+            </p>
+          </div>
           <button
-            v-if="showSettings"
             type="button"
             aria-label="Close settings"
             class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#C5D9EC] bg-[#FFFFFF] text-[#162230]"
             @click="showSettings = false"
           >
-            <X class="h-4 w-4" aria-hidden="true" />
+            <X class="h-5 w-5" aria-hidden="true" />
           </button>
+        </div>
+
+        <div class="mt-4 space-y-5 text-[15px]">
+          <!-- 1. Language -->
+          <div>
+            <p class="mb-2 text-[14px] font-bold text-[#162230]">{{ copy.languageLabel }}</p>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="lang in SUPPORTED_LANGUAGES"
+                :key="lang.code"
+                type="button"
+                class="min-h-[44px] rounded-full border px-3.5 text-[14px] font-semibold transition-colors"
+                :class="
+                  selectedLanguage === lang.code
+                    ? 'border-[#1565A8] bg-[#1565A8] text-[#FFFFFF]'
+                    : 'border-[#C5D9EC] bg-[#FFFFFF] text-[#162230]'
+                "
+                @click="handleLanguageChange(lang.code)"
+              >
+                {{ lang.nativeLabel }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Reading Comfort & Privacy -->
+          <div class="space-y-2.5 border-t border-[#D4E4F3] pt-4">
+            <label class="flex min-h-[44px] cursor-pointer items-center gap-3 text-[#162230]">
+              <input
+                v-model="simpleMode"
+                type="checkbox"
+                class="h-4 w-4 accent-[#1565A8]"
+              />
+              <span>
+                <strong class="block font-semibold">{{ copy.simpleModeLabel }}</strong>
+                <span class="text-[13px] text-[#4A6078]">
+                  {{ selectedLanguage === 'id' ? 'Kalimat lebih pendek dan jarak huruf lebih lega.' : 'Shorter sentences and larger spacing for easier reading.' }}
+                </span>
+              </span>
+            </label>
+
+            <label class="flex min-h-[44px] cursor-pointer items-center gap-3 text-[#162230]">
+              <input
+                v-model="saveConsent"
+                type="checkbox"
+                class="h-4 w-4 accent-[#1565A8]"
+              />
+              <span>
+                <strong class="block font-semibold">{{ copy.saveConsentWorkspace }}</strong>
+                <span class="text-[13px] text-[#4A6078]">
+                  {{ selectedLanguage === 'id' ? 'Mati secara bawaan. Dokumen tidak pernah disimpan di server.' : 'Off by default. Documents are never stored on our server.' }}
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <!-- 3. AI Model Status & Optional Custom Key -->
+          <div class="space-y-2.5 border-t border-[#D4E4F3] pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[14px] font-bold text-[#162230]">
+                {{ selectedLanguage === 'id' ? 'Koneksi Gemini AI' : 'Gemini AI connection' }}
+              </span>
+              <span
+                class="font-ledger rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
+                :class="
+                  hasServerApiKey || customApiKey
+                    ? 'bg-[#9BE3B8]/55 text-[#145032]'
+                    : 'bg-[#FFE066]/70 text-[#5E4100]'
+                "
+              >
+                {{
+                  hasServerApiKey
+                    ? `Connected · ${activeModelName}`
+                    : customApiKey
+                      ? 'Custom key active'
+                      : 'No API key set'
+                }}
+              </span>
+            </div>
+
+            <label for="gemini-key-input" class="block text-[13px] text-[#4A6078]">
+              {{ copy.apiKeyOptional }} {{ copy.apiKeyHintBefore }}
+              <a
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-semibold text-[#1565A8] underline"
+              >
+                Google AI Studio
+              </a>
+              {{ copy.apiKeyHintAfter }}
+            </label>
+            <input
+              id="gemini-key-input"
+              v-model="customApiKey"
+              type="password"
+              placeholder="AIza... or AQ...."
+              class="min-h-[44px] w-full rounded-full border border-[#8EB8DF] bg-[#FFFFFF] px-4 text-[14px] text-[#162230]"
+            />
+          </div>
+
+          <!-- 4. Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#D4E4F3] pt-4">
+            <button
+              type="button"
+              class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9E1F2A] bg-[#FFFFFF] px-4 text-[14px] font-semibold text-[#9E1F2A]"
+              @click="deleteAllMyData(); showSettings = false"
+            >
+              <Trash2 class="h-4 w-4" aria-hidden="true" />
+              {{ copy.deleteAllBtn }}
+            </button>
+
+            <button
+              type="button"
+              class="inline-flex min-h-[44px] items-center rounded-full bg-[#1565A8] px-6 text-[15px] font-semibold text-[#FFFFFF]"
+              @click="showSettings = false"
+            >
+              {{ selectedLanguage === 'id' ? 'Selesai' : 'Done' }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
