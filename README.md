@@ -3,7 +3,7 @@
 Edvinci AI Hackathon 2026, track **PS-03 (AI for local communities)**.
 
 **Live:** https://signsafe-three.vercel.app/  
-**Demo video:** `[TODO: Add your YouTube / Loom / Google Drive link]`
+**Demo video:** https://youtu.be/-suX6TLPR-8
 
 ## Problem
 Every day, people sign or act on official documents they do not fully understand because the wording is dense, legal, or written outside their first language. For migrant workers and first-time job seekers, missing a hidden clause in an employment contract has real costs: missed deadlines, unexpected recruitment fee deductions, unpaid mandatory overtime, large resignation penalties, or passport withholding.
