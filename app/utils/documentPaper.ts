@@ -108,26 +108,87 @@ export function collectHighlightAnchors(
   chatMessages: ChatMessage[] = [],
   lang: 'en' | 'id' | 'hi' | 'jv' = 'en'
 ): HighlightAnchor[] {
-  const isId = lang === 'id'
+  const labels = {
+    en: {
+      riskHigh: 'high risk!',
+      riskMed: 'watch out',
+      riskCat: 'Risky term',
+      deadline: 'deadline',
+      deadlineCat: 'Deadline',
+      penalty: 'penalty!',
+      deduction: 'deduction',
+      money: 'money',
+      amountCat: 'Amount',
+      obligation: 'must do',
+      obligationCat: 'Obligation',
+      consequence: 'if broken',
+      consequenceCat: 'Consequence',
+      chat: 'from Q&A',
+      chatCat: 'Q&A quote'
+    },
+    id: {
+      riskHigh: 'risiko tinggi!',
+      riskMed: 'hati-hati',
+      riskCat: 'Pasal berisiko',
+      deadline: 'tenggat',
+      deadlineCat: 'Tenggat & tanggal',
+      penalty: 'denda!',
+      deduction: 'potongan',
+      money: 'uang',
+      amountCat: 'Nominal uang',
+      obligation: 'kewajiban',
+      obligationCat: 'Kewajiban kamu',
+      consequence: 'akibatnya',
+      consequenceCat: 'Konsekuensi',
+      chat: 'dari tanya jawab',
+      chatCat: 'Kutipan tanya jawab'
+    },
+    hi: {
+      riskHigh: 'उच्च जोखिम!',
+      riskMed: 'सावधान',
+      riskCat: 'जोखिम भरी शर्त',
+      deadline: 'तारीख',
+      deadlineCat: 'समयसीमा',
+      penalty: 'जुर्माना!',
+      deduction: 'कटौती',
+      money: 'पैसे',
+      amountCat: 'रकम',
+      obligation: 'ज़िम्मेदारी',
+      obligationCat: 'ज़िम्मेदारी',
+      consequence: 'परिणाम',
+      consequenceCat: 'परिणाम',
+      chat: 'सवाल-जवाब से',
+      chatCat: 'सवाल-जवाब उद्धरण'
+    },
+    jv: {
+      riskHigh: 'risiko dhuwur!',
+      riskMed: 'ati-ati',
+      riskCat: 'Pasal berisiko',
+      deadline: 'tenggat',
+      deadlineCat: 'Tenggat & tanggal',
+      penalty: 'denda!',
+      deduction: 'potongan',
+      money: 'dhuwit',
+      amountCat: 'Nominal dhuwit',
+      obligation: 'kewajiban',
+      obligationCat: 'Kewajibanmu',
+      consequence: 'akibate',
+      consequenceCat: 'Akibat',
+      chat: 'saka takon-jawab',
+      chatCat: 'Kutipan takon-jawab'
+    }
+  }[lang]
+
   const anchors: HighlightAnchor[] = []
 
-  // Highest visual priority first: Risks (pink), then Deadlines & Amounts (yellow),
-  // then Obligations (blue), Consequences (pink/yellow), and Chat Quotes (green)
   analysis.riskyTerms.forEach((item, idx) => {
     if (!item.quote?.trim()) return
     anchors.push({
       id: `hl-risk-${idx}`,
       cardId: `card-risk-${idx}`,
       color: 'pink',
-      marginNote:
-        item.severity === 'high'
-          ? isId
-            ? 'risiko tinggi!'
-            : 'high risk!'
-          : isId
-            ? 'hati-hati'
-            : 'watch out',
-      categoryLabel: isId ? 'Pasal berisiko' : 'Risky term',
+      marginNote: item.severity === 'high' ? labels.riskHigh : labels.riskMed,
+      categoryLabel: labels.riskCat,
       quote: item.quote.trim(),
       location: item.location
     })
@@ -139,8 +200,8 @@ export function collectHighlightAnchors(
       id: `hl-deadline-${idx}`,
       cardId: `card-deadline-${idx}`,
       color: 'yellow',
-      marginNote: isId ? 'tenggat' : 'deadline',
-      categoryLabel: isId ? 'Tenggat & tanggal' : 'Deadline',
+      marginNote: labels.deadline,
+      categoryLabel: labels.deadlineCat,
       quote: item.quote.trim(),
       location: item.location
     })
@@ -154,17 +215,11 @@ export function collectHighlightAnchors(
       color: item.category === 'penalty' ? 'pink' : 'yellow',
       marginNote:
         item.category === 'penalty'
-          ? isId
-            ? 'denda!'
-            : 'penalty!'
+          ? labels.penalty
           : item.category === 'deduction'
-            ? isId
-              ? 'potongan'
-              : 'deduction'
-            : isId
-              ? 'uang'
-              : 'money',
-      categoryLabel: isId ? 'Nominal uang' : 'Amount',
+            ? labels.deduction
+            : labels.money,
+      categoryLabel: labels.amountCat,
       quote: item.quote.trim(),
       location: item.location
     })
@@ -176,8 +231,8 @@ export function collectHighlightAnchors(
       id: `hl-obligation-${idx}`,
       cardId: `card-obligation-${idx}`,
       color: 'blue',
-      marginNote: isId ? 'kewajiban' : 'must do',
-      categoryLabel: isId ? 'Kewajiban kamu' : 'Obligation',
+      marginNote: labels.obligation,
+      categoryLabel: labels.obligationCat,
       quote: item.quote.trim(),
       location: item.location
     })
@@ -189,8 +244,8 @@ export function collectHighlightAnchors(
       id: `hl-consequence-${idx}`,
       cardId: `card-consequence-${idx}`,
       color: item.severity === 'severe' ? 'pink' : 'yellow',
-      marginNote: isId ? 'akibatnya' : 'if broken',
-      categoryLabel: isId ? 'Konsekuensi' : 'Consequence',
+      marginNote: labels.consequence,
+      categoryLabel: labels.consequenceCat,
       quote: item.quote.trim(),
       location: item.location
     })
@@ -204,8 +259,8 @@ export function collectHighlightAnchors(
         id: `hl-chat-${msg.id}-${qIdx}`,
         cardId: `chat-msg-${msg.id}`,
         color: 'green',
-        marginNote: isId ? 'dari tanya jawab' : 'from Q&A',
-        categoryLabel: isId ? 'Kutipan tanya jawab' : 'Q&A quote',
+        marginNote: labels.chat,
+        categoryLabel: labels.chatCat,
         quote: q.exactQuote.trim(),
         location: q.location
       })

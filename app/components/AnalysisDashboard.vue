@@ -85,16 +85,13 @@ const checklistProgress = computed(() => {
   return Math.round((completedCount.value / totalSteps.value) * 100)
 })
 
-const tabLabels = computed(() => {
-  const isId = props.language === 'id'
-  return {
-    overview: isId ? 'Ringkasan' : 'Overview',
-    risks: isId ? 'Risiko' : 'Risks',
-    facts: isId ? 'Tanggal & uang' : 'Dates & pay',
-    checklist: isId ? 'Langkah' : 'Checklist',
-    ask: isId ? 'Tanya AI' : 'Ask AI'
-  }
-})
+const tabLabels = computed(() => ({
+  overview: copy.value.tabOverview,
+  risks: copy.value.tabRisks,
+  facts: copy.value.tabFacts,
+  checklist: copy.value.tabChecklist,
+  ask: copy.value.tabAsk
+}))
 
 function handleReadAloud() {
   if (isSpeaking.value) {
@@ -166,18 +163,17 @@ async function handleSelectAnchorFromPaper(anchor: HighlightAnchor) {
 }
 
 function amountCategoryLabel(category: string): string {
-  const isId = props.language === 'id'
   switch (category) {
     case 'pay':
-      return isId ? 'Gaji' : 'Pay'
+      return copy.value.catPay
     case 'deduction':
-      return isId ? 'Potongan' : 'Deduction'
+      return copy.value.catDeduction
     case 'penalty':
-      return isId ? 'Denda' : 'Penalty'
+      return copy.value.catPenalty
     case 'benefit':
-      return isId ? 'Tunjangan' : 'Benefit'
+      return copy.value.catBenefit
     default:
-      return isId ? 'Lainnya' : 'Other'
+      return copy.value.catOther
   }
 }
 
@@ -475,7 +471,7 @@ function padTwo(n: number): string {
                   {{ analysis.deadlines.length }}
                 </span>
                 <span class="text-[13px] font-semibold text-[#162230]">
-                  {{ language === 'id' ? 'Tenggat' : 'Deadlines' }}
+                  {{ copy.tileDeadlines }}
                 </span>
               </button>
 
@@ -488,7 +484,7 @@ function padTwo(n: number): string {
                   {{ analysis.amounts.length }}
                 </span>
                 <span class="text-[13px] font-semibold text-[#162230]">
-                  {{ language === 'id' ? 'Nominal' : 'Amounts' }}
+                  {{ copy.tileAmounts }}
                 </span>
               </button>
 
@@ -512,14 +508,14 @@ function padTwo(n: number): string {
           >
             <div class="folio-rule mb-3 flex items-baseline justify-between pb-2">
               <h2 class="font-editorial text-[18px] font-bold text-[#162230]">
-                {{ language === 'id' ? 'Ringkasan angka utama' : 'Key money ledger' }}
+                {{ copy.moneyLedgerTitle }}
               </h2>
               <button
                 type="button"
                 class="min-h-[36px] text-[14px] font-semibold text-[#1565A8] underline"
                 @click="inspectorTab = 'facts'"
               >
-                {{ language === 'id' ? 'Lihat semua' : 'See all details' }}
+                {{ copy.seeAllDetails }}
               </button>
             </div>
 
@@ -586,11 +582,7 @@ function padTwo(n: number): string {
             v-if="!analysis.riskyTerms.length"
             class="rounded-[10px] border border-[#C5D9EC] bg-[#FAFCFF] p-5 text-[16px] text-[#4A6078]"
           >
-            {{
-              language === 'id'
-                ? 'Tidak ditemukan pasal berisiko tinggi pada dokumen ini.'
-                : 'No unusual or high-risk terms were flagged in this document.'
-            }}
+            {{ copy.noRisksFound }}
           </p>
 
           <article

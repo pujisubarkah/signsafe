@@ -8,7 +8,18 @@ const props = defineProps<{
   language: LanguageCode
 }>()
 
+const emit = defineEmits<{
+  'select-language': [lang: LanguageCode]
+}>()
+
 const copy = computed(() => getUiCopy(props.language))
+
+const langPills: Array<{ code: LanguageCode; label: string }> = [
+  { code: 'en', label: 'English' },
+  { code: 'id', label: 'Indonesia' },
+  { code: 'hi', label: 'हिन्दी' },
+  { code: 'jv', label: 'Basa Jawa' }
+]
 
 const isExplained = ref(false)
 const hasSwept = ref(false)
@@ -47,24 +58,28 @@ function toggleExplain() {
         </p>
       </div>
 
-      <!-- Subtle Heritage Bridge Pill (Vāc · India x Jawa) -->
+      <!-- Subtle Heritage Bridge Pill (Vāc · India x Jawa) — Clickable Language Quick-Switch -->
       <div class="space-y-2 sm:text-right">
         <p class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1B6FA8]">
           <span lang="sa" class="text-[15px]">वाच्</span>
           <span>·</span>
-          <span>
-            {{
-              language === 'id'
-                ? 'Suara jernih lintas bahasa (Dewi Vāc)'
-                : 'Clear speech across languages · Vāc'
-            }}
-          </span>
+          <span>{{ copy.demoVacBadge }}</span>
         </p>
-        <div class="flex flex-wrap items-center gap-1.5 sm:justify-end text-[13px] font-medium text-[#162230]">
-          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">English</span>
-          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">Indonesia</span>
-          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">हिन्दी</span>
-          <span class="rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3 py-1">Basa Jawa</span>
+        <div class="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold sm:justify-end">
+          <button
+            v-for="pill in langPills"
+            :key="pill.code"
+            type="button"
+            class="min-h-[36px] rounded-full border px-3 py-1 transition-colors"
+            :class="
+              language === pill.code
+                ? 'border-[#1565A8] bg-[#1565A8] text-[#FFFFFF]'
+                : 'border-[#C5D9EC] bg-[#FAFCFF] text-[#162230]'
+            "
+            @click="emit('select-language', pill.code)"
+          >
+            {{ pill.label }}
+          </button>
         </div>
       </div>
     </div>
@@ -86,7 +101,7 @@ function toggleExplain() {
           <!-- Tilted Red Ink Stamp appears once Explained -->
           <div v-if="isExplained" class="ink-stamp ink-stamp-high text-[12px]">
             <AlertOctagon class="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{{ language === 'id' ? 'Risiko tinggi · cek dulu' : 'High risk · check first' }}</span>
+            <span>{{ copy.demoStampText }}</span>
           </div>
         </div>
 
@@ -166,15 +181,15 @@ function toggleExplain() {
           <div class="mt-3 grid grid-cols-3 gap-2 border-y border-[#C5D9EC] py-3 text-center">
             <div>
               <span class="font-ledger block text-[16px] font-bold text-[#162230]">24 mo</span>
-              <span class="text-[12px] text-[#4A6078]">{{ language === 'id' ? 'Masa ikatan' : 'Lock-in' }}</span>
+              <span class="text-[12px] text-[#4A6078]">{{ copy.demoStatLockin }}</span>
             </div>
             <div class="border-x border-[#C5D9EC]">
               <span class="font-ledger block text-[16px] font-bold text-[#9E1F2A]">USD 3,750</span>
-              <span class="text-[12px] text-[#4A6078]">{{ language === 'id' ? 'Denda resign' : 'Exit penalty' }}</span>
+              <span class="text-[12px] text-[#4A6078]">{{ copy.demoStatPenalty }}</span>
             </div>
             <div>
               <span class="font-ledger block text-[16px] font-bold text-[#9E1F2A]">48 hrs</span>
-              <span class="text-[12px] text-[#4A6078]">{{ language === 'id' ? 'Tahan paspor' : 'Passport hold' }}</span>
+              <span class="text-[12px] text-[#4A6078]">{{ copy.demoStatPassport }}</span>
             </div>
           </div>
 

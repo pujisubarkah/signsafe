@@ -446,7 +446,7 @@ function deleteAllMyData() {
           @click="showSettings = !showSettings"
         >
           <Settings class="h-4 w-4" aria-hidden="true" />
-          <span class="hidden sm:inline">{{ selectedLanguage === 'id' ? 'Pengaturan' : 'Settings' }}</span>
+          <span class="hidden sm:inline">{{ copy.settingsBtn }}</span>
         </button>
       </div>
 
@@ -488,7 +488,7 @@ function deleteAllMyData() {
           class="inline-flex min-h-[44px] items-center rounded-full bg-[#1565A8] px-4 text-[14px] font-semibold text-[#FFFFFF]"
           @click="showSettings = true"
         >
-          {{ selectedLanguage === 'id' ? 'Masukkan kunci API' : 'Enter API key' }}
+          {{ copy.settingsEnterKeyBtn }}
         </button>
       </div>
     </div>
@@ -507,10 +507,10 @@ function deleteAllMyData() {
         <div class="folio-rule flex items-center justify-between gap-3 pb-3">
           <div>
             <h2 id="settings-dialog-title" class="font-editorial text-[21px] font-bold text-[#162230]">
-              {{ selectedLanguage === 'id' ? 'Pengaturan SignSafe' : 'SignSafe settings' }}
+              {{ copy.settingsTitle }}
             </h2>
             <p class="text-[13px] text-[#4A6078]">
-              {{ selectedLanguage === 'id' ? 'Bahasa, kenyamanan baca, privasi, dan koneksi AI' : 'Language, reading comfort, privacy, and AI connection' }}
+              {{ copy.settingsSubtitle }}
             </p>
           </div>
           <button
@@ -556,7 +556,7 @@ function deleteAllMyData() {
               <span>
                 <strong class="block font-semibold">{{ copy.simpleModeLabel }}</strong>
                 <span class="text-[13px] text-[#4A6078]">
-                  {{ selectedLanguage === 'id' ? 'Kalimat lebih pendek dan jarak huruf lebih lega.' : 'Shorter sentences and larger spacing for easier reading.' }}
+                  {{ copy.settingsSimpleDesc }}
                 </span>
               </span>
             </label>
@@ -570,7 +570,7 @@ function deleteAllMyData() {
               <span>
                 <strong class="block font-semibold">{{ copy.saveConsentWorkspace }}</strong>
                 <span class="text-[13px] text-[#4A6078]">
-                  {{ selectedLanguage === 'id' ? 'Mati secara bawaan. Dokumen tidak pernah disimpan di server.' : 'Off by default. Documents are never stored on our server.' }}
+                  {{ copy.settingsPrivacyDesc }}
                 </span>
               </span>
             </label>
@@ -580,7 +580,7 @@ function deleteAllMyData() {
           <div class="space-y-2.5 border-t border-[#D4E4F3] pt-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-[14px] font-bold text-[#162230]">
-                {{ selectedLanguage === 'id' ? 'Koneksi Gemini AI' : 'Gemini AI connection' }}
+                {{ copy.settingsAiTitle }}
               </span>
               <span
                 class="font-ledger rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
@@ -637,7 +637,7 @@ function deleteAllMyData() {
               class="inline-flex min-h-[44px] items-center rounded-full bg-[#1565A8] px-6 text-[15px] font-semibold text-[#FFFFFF]"
               @click="showSettings = false"
             >
-              {{ selectedLanguage === 'id' ? 'Selesai' : 'Done' }}
+              {{ copy.settingsDoneBtn }}
             </button>
           </div>
         </div>
@@ -686,7 +686,7 @@ function deleteAllMyData() {
 
         <!-- LANDING VIEW -->
         <div v-else-if="!currentAnalysis" class="space-y-9">
-          <LandingLiveDemo :language="selectedLanguage" />
+          <LandingLiveDemo :language="selectedLanguage" @select-language="selectedLanguage = $event" />
 
           <!-- Upload & Action Panel -->
           <section
@@ -949,11 +949,7 @@ function deleteAllMyData() {
           </p>
           <p class="mt-0.5">{{ copy.footerSubtitle }}</p>
           <p class="mt-1 text-[13px] text-[#5F7894]">
-            {{
-              selectedLanguage === 'id'
-                ? 'Terinspirasi dari Dewi Vāc (वाच्) — simbol bahasa, suara, dan pesan yang jernih dalam tradisi India dan Nusantara.'
-                : 'Inspired by Vāc (वाच्) — the shared Indian–Javanese symbol of clear speech, language, and truthful communication.'
-            }}
+            {{ copy.footerVacNote }}
           </p>
         </div>
 

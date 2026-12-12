@@ -68,14 +68,9 @@ const pageIndicators = computed(() =>
 
 const stampLabel = computed(() => {
   const count = props.analysis.riskyTerms.length
-  const isId = props.language === 'id'
-  if (props.analysis.overallRiskLevel === 'high') {
-    return isId ? `Risiko tinggi · ${count} pasal` : `High risk · ${count} flags`
-  }
-  if (props.analysis.overallRiskLevel === 'medium') {
-    return isId ? `Perlu dicek · ${count} pasal` : `Review · ${count} flags`
-  }
-  return isId ? 'Risiko rendah' : 'Low risk'
+  if (props.analysis.overallRiskLevel === 'high') return copy.value.stampHigh(count)
+  if (props.analysis.overallRiskLevel === 'medium') return copy.value.stampMedium(count)
+  return copy.value.stampLow
 })
 
 function triggerSweepOnce() {
@@ -197,10 +192,7 @@ function isHeadingParagraph(text: string): boolean {
 }
 
 function pageHeadingText(pageNumber: number, totalPages: number): string {
-  if (props.language === 'id') {
-    return totalPages > 1 ? `Halaman ${pageNumber} dari ${totalPages}` : 'Teks dokumen'
-  }
-  return totalPages > 1 ? `Page ${pageNumber} of ${totalPages}` : 'Document text'
+  return copy.value.pageHeading(pageNumber, totalPages)
 }
 
 function highlightColorClass(color: HighlightAnchor['color']): string {
@@ -284,7 +276,7 @@ function marginColorClass(color: HighlightAnchor['color']): string {
           class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C5D9EC] bg-[#FAFCFF] px-3.5 text-[13px] font-semibold text-[#162230]"
           @click="jumpToPage(p.pageNumber)"
         >
-          <span class="font-ledger">{{ language === 'id' ? `Hal ${p.pageNumber}` : `P.${p.pageNumber}` }}</span>
+          <span class="font-ledger">{{ copy.pageShort(p.pageNumber) }}</span>
           <span class="inline-flex items-center gap-1" aria-hidden="true">
             <span v-if="p.hasPink" class="h-2.5 w-2.5 rounded-full bg-[#D14969]" />
             <span v-if="p.hasYellow" class="h-2.5 w-2.5 rounded-full bg-[#E5B822]" />
